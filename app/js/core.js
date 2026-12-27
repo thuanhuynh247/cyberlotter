@@ -20,23 +20,36 @@ export function boVeMoi(d = new Date()) {
     tuSo: 1000,
     soLuong: 100,
     ghiChu: '',
-    mau: 'codien',
+    mau: 'nhungdo',
     moiTo: 5,
     xepChong: true,
     cuong: true,
     dongTen: true,
     logo: '',
+    hinhGiai: true,   // in hình phần thưởng lên các mẫu vé có ảnh
+    anhNen: '',       // mẫu Ảnh công ty: 'anh:<tệp>'
+    anhTiLe: 1.78,    // rộng / cao của ảnh nền
+    anhY: 50,         // phần ảnh được giữ lại khi cắt cho vừa vé, 0 trên, 100 dưới
+    toi: 65,          // độ phủ tối phía sau chữ
+    anChu: false,     // ảnh đã có chữ sẵn thì chỉ in giá và số
   };
 }
 
 export const giaiMacDinh = () => [
-  { id: 'kk', ten: 'Giải Khuyến khích', soLuong: 5, hienVat: '' },
-  { id: 'ba', ten: 'Giải Ba', soLuong: 3, hienVat: '' },
-  { id: 'nhi', ten: 'Giải Nhì', soLuong: 2, hienVat: '' },
-  { id: 'nhat', ten: 'Giải Nhất', soLuong: 1, hienVat: '' },
+  { id: 'kk', ten: 'Giải Khuyến khích', soLuong: 5, hienVat: '', anh: '', nguon: '' },
+  { id: 'ba', ten: 'Giải Ba', soLuong: 3, hienVat: '', anh: '', nguon: '' },
+  { id: 'nhi', ten: 'Giải Nhì', soLuong: 2, hienVat: '', anh: '', nguon: '' },
+  { id: 'nhat', ten: 'Giải Nhất', soLuong: 1, hienVat: '', anh: '', nguon: '' },
 ];
 
-export const trangThaiMoi = (d) => ({ phienBan: 2, ve: boVeMoi(d), giai: giaiMacDinh(), chuaBan: '', ketQua: [] });
+export const sanKhauMoi = () => ({ nen: 'do', anhNen: '', toi: 10, bay: true, tieuDe: true });
+export const trangThaiMoi = (d) => ({ phienBan: 3, ve: boVeMoi(d), giai: giaiMacDinh(), chuaBan: '', ketQua: [], san: sanKhauMoi() });
+
+// Tham chiếu ảnh: 'san:xemay' là hình có sẵn, 'anh:<sha>.png' là ảnh người dùng đưa vào
+export const MAU_ANH = /^anh:[a-f0-9]{32}\.(png|jpg|webp)$/;
+const refAnh = (v) => (typeof v === 'string' && (MAU_ANH.test(v) || /^san:[a-z]{2,20}$/.test(v)) ? v : '');
+const refRieng = (v) => (typeof v === 'string' && MAU_ANH.test(v) ? v : '');
+const thuc = (v, min, max, md) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : md);
 
 const chuoi = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
 export const soNguyen = (v, min, max, macDinh) => {
@@ -58,14 +71,18 @@ export function lamSach(tho, d) {
     moiTo: KHO[v.moiTo] ? Number(v.moiTo) : m.moiTo,
     xepChong: v.xepChong !== false, cuong: v.cuong !== false, dongTen: v.dongTen !== false,
     logo: typeof v.logo === 'string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v.logo) ? v.logo : '',
+    hinhGiai: v.hinhGiai !== false, anhNen: refRieng(v.anhNen), anhTiLe: thuc(v.anhTiLe, .2, 10, 1.78), anhY: thuc(v.anhY, 0, 100, 50), toi: thuc(v.toi, 0, 100, 65), anChu: v.anChu === true,
   };
   const giai = (Array.isArray(tho.giai) ? tho.giai : []).slice(0, 30).map((g, i) => ({
-    id: chuoi(g?.id, 40).replace(/[^\w-]/g, '') || `g${i}`, ten: chuoi(g?.ten, 60), soLuong: soNguyen(g?.soLuong, 1, 500, 1), hienVat: chuoi(g?.hienVat, 100),
+    id: chuoi(g?.id, 40).replace(/[^\w-]/g, '') || `g${i}`, ten: chuoi(g?.ten, 60), soLuong: soNguyen(g?.soLuong, 1, 500, 1), hienVat: chuoi(g?.hienVat, 100), anh: refAnh(g?.anh), nguon: chuoi(g?.nguon, 160),
   }));
+  const s = tho.san && typeof tho.san === 'object' ? tho.san : {};
+  const san = { nen: ['do', 'xanh', 'anh'].includes(s.nen) ? s.nen : 'do', anhNen: refRieng(s.anhNen), toi: thuc(s.toi, 0, 90, 10), bay: s.bay !== false, tieuDe: s.tieuDe !== false };
+  if (san.nen === 'anh' && !san.anhNen) san.nen = 'do';
   const ketQua = (Array.isArray(tho.ketQua) ? tho.ketQua : []).filter((k) => Number.isInteger(k?.so)).slice(0, SO_VE_TOI_DA).map((k) => ({
     giaiId: chuoi(k.giaiId, 40).replace(/[^\w-]/g, ''), ten: chuoi(k.ten, 60), so: k.so, luc: chuoi(k.luc, 40), vang: k.vang === true,
   }));
-  return { phienBan: 2, ve, giai: giai.length ? giai : goc.giai, chuaBan: chuoi(tho.chuaBan, 20000), ketQua };
+  return { phienBan: 3, ve, giai: giai.length ? giai : goc.giai, chuaBan: chuoi(tho.chuaBan, 20000), ketQua, san };
 }
 
 export const tien = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');

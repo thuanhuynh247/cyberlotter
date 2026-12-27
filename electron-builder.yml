@@ -3,6 +3,7 @@ productName: CyberLotter
 copyright: CyberLotter, miễn phí theo giấy phép MIT
 directories: { output: release, buildResources: build }
 files: [app/**, electron/**, build/icon.png, package.json]
+# scripts/3d chỉ dùng để dựng hình, không đóng gói theo
 asar: true
 electronLanguages: [vi, en-US]
 fileAssociations:

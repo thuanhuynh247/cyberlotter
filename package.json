@@ -1,8 +1,8 @@
 {
   "name": "cyberlotter",
   "productName": "CyberLotter",
-  "version": "2.0.0",
-  "description": "Phần mềm in vé số và quay số vui xuân cho trường học, hội đoàn. Miễn phí.",
+  "version": "2.1.0",
+  "description": "Phần mềm in vé số và quay số trúng thưởng cho trường học, hội đoàn, công ty. Miễn phí.",
   "author": "CyberLotter",
   "license": "MIT",
   "private": true,

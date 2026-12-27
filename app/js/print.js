@@ -9,8 +9,8 @@ function dauCat(g) {
   return `<svg style="left:0;top:0;width:${g.rongTo}mm;height:${g.caoTo}mm" viewBox="0 0 ${g.rongTo} ${g.caoTo}"><path d="${d}" stroke="#000" stroke-width=".2" fill="none"/></svg>`;
 }
 
-function trangVe(ve, thu) {
-  const g = khoVe(ve.moiTo), v = dungVe(ve, g.tiLe), cat = dauCat(g);
+function trangVe(ve, thu, hinh) {
+  const g = khoVe(ve.moiTo), v = dungVe(ve, g.tiLe, hinh), cat = dauCat(g);
   const vb = `0 0 ${v.rong} 100`;
   let h = `<svg class="kho" aria-hidden="true"><symbol id="khuon" viewBox="${vb}">${v.khuon}</symbol></svg>`;
   const n = thu ? 1 : soTo(ve);
@@ -57,12 +57,15 @@ function bienBan(tt) {
 
 window.dungTrang = async (viec) => {
   await napPhong();
-  const { h, kho } = viec.loai === 'bienban' ? bienBan(viec.tt) : trangVe(viec.ve, viec.thu);
+  const { h, kho } = viec.loai === 'bienban' ? bienBan(viec.tt) : trangVe(viec.ve, viec.thu, viec.hinh || []);
   const st = document.createElement('style');
   st.textContent = `@page{size:${kho};margin:0}`;
   document.head.append(st);
   document.body.innerHTML = h;
   await document.fonts.ready;
-  await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
+  // ảnh trong SVG không nằm trong document.images: tải trước từng tệp cho chắc rồi mới in
+  const tep = new Set([...document.querySelectorAll('image')].map((i) => i.getAttribute('href')).filter((u) => !u.startsWith('data:')));
+  await Promise.all([...tep].map((u) => { const i = new Image(); i.src = u; return i.decode().catch(() => {}); }));
+  await new Promise((r) => setTimeout(r, 80));
   return document.querySelectorAll('.to').length || 1;
 };

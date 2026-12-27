@@ -42,7 +42,7 @@
 
     <hr>
     <span class="nhan">Cuống vé</span>
-    <div class="cot"><label class="o"><input type="checkbox" id="cuong">In cuống để giữ lại</label><label class="o"><input type="checkbox" id="dongTen">Có chỗ ghi tên, lớp người mua</label></div>
+    <div class="cot"><label class="o"><input type="checkbox" id="cuong">In cuống để giữ lại</label><label class="o"><input type="checkbox" id="dongTen">Có chỗ ghi tên người giữ vé</label></div>
     <span class="nhan" id="l-moito">Mỗi tờ A4</span>
     <div class="chon" role="radiogroup" aria-labelledby="l-moito" id="moiTo"></div>
     <span class="nhan" id="l-thutu">Đánh số</span>
@@ -53,6 +53,14 @@
     <div class="tap" id="tap"><div class="ve" id="ve"></div></div>
     <div class="lat"><output id="so-dau"></output><input type="range" id="lat" aria-label="Lật xem từng vé" min="0" step="1"><output id="so-cuoi"></output></div>
     <div class="cac-mau" role="radiogroup" aria-label="Mẫu vé" id="cac-mau"></div>
+    <div class="chinh-mau" id="chinh-mau" hidden>
+      <span id="cm-anh"><button class="phu" id="ve-nen">Chọn ảnh nền công ty</button></span>
+      <label class="keo" id="cm-y">Vị trí ảnh<input type="range" id="ve-y" min="0" max="100"></label>
+      <label class="keo" id="cm-toi">Phủ tối<input type="range" id="ve-toi" min="0" max="100"></label>
+      <label class="o" id="cm-chu"><input type="checkbox" id="ve-anchu">Ảnh đã có chữ, chỉ in giá và số</label>
+      <label class="o" id="cm-hinh"><input type="checkbox" id="ve-hinh">In hình giải thưởng</label>
+      <span class="nhac">Mẫu nền màu tốn mực, nên lưu PDF rồi mang ra tiệm in.</span>
+    </div>
     <div class="ban-in">
       <div class="cac-to" id="cac-to"></div>
       <div class="lenh">
@@ -66,9 +74,18 @@
 
 <main class="man" id="m-quay" role="tabpanel" aria-labelledby="t-quay" hidden>
   <aside class="cuong giai">
-    <h2>Các giải, quay từ trên xuống</h2>
+    <div class="dau-muc"><h2>Giải thưởng</h2><button class="nho" id="dan-ds">Dán danh sách</button><button class="nho" id="them-giai">Thêm giải</button></div>
+    <p class="nhac">Quay từ trên xuống. Bấm vào hình để đổi ảnh.</p>
     <div id="ds-giai"></div>
-    <button class="phu" id="them-giai">Thêm giải</button>
+    <h2>Sân khấu</h2>
+    <div class="nen-chon" role="radiogroup" aria-label="Nền sân khấu" id="nen-chon">
+      <button role="radio" data-v="do"><img src="img/san-do-nho.jpg" alt="">Nhung đỏ</button>
+      <button role="radio" data-v="xanh"><img src="img/san-xanh-nho.jpg" alt="">Nhung xanh</button>
+      <button role="radio" data-v="anh"><img id="nen-rieng" alt=""><span>Ảnh công ty</span></button>
+    </div>
+    <div id="nen-them" hidden><button class="phu" id="nen-doi">Đổi ảnh khác</button><label class="keo">Phủ tối<input type="range" id="nen-toi" min="0" max="90"></label></div>
+    <label class="o"><input type="checkbox" id="san-bay">Bày các giải lên sân khấu lúc chờ</label>
+    <label class="o"><input type="checkbox" id="san-tieude">Hiện logo, tên đơn vị và chương trình</label>
     <h2><label for="chuaBan">Vé chưa bán, không tham gia quay</label></h2>
     <textarea id="chuaBan" rows="2" placeholder="Ví dụ: 1005, 1010-1020"></textarea>
     <p class="nhac" id="nhac-ban"></p>
@@ -76,21 +93,50 @@
     <button class="chu" id="xoa-kq" hidden>Xóa kết quả, quay lại từ đầu</button>
   </aside>
   <section class="san" id="san" aria-label="Sân khấu quay số">
-    <button class="to-man" id="to-man" title="F11">Chiếu toàn màn hình</button>
-    <div class="cuoc">
-      <h1 id="ten-giai"></h1>
-      <p id="luot"></p>
-      <div class="so-quay" id="so-quay" aria-hidden="true"></div>
-      <p class="doc" id="doc-kq" aria-live="assertive"></p>
-      <button class="quay" id="quay">Quay số</button>
+    <div class="phong" id="phong"><img id="phong-anh" alt=""><div class="den" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+    <div class="toi" id="toi"></div>
+    <canvas id="hu-sau" aria-hidden="true"></canvas>
+    <img class="canh-mai trai" src="img/mai.webp" alt=""><img class="canh-mai phai" src="img/mai.webp" alt="">
+    <header class="bien" id="bien"></header>
+    <div class="bay" id="bay"></div>
+    <div class="cuoc" id="cuoc">
+      <div class="mon"><div class="hao"></div><img id="mon-anh" alt=""><img class="buc" id="mon-buc" alt=""><p id="mon-nhan"></p></div>
+      <div class="so-ben">
+        <h1 class="vang-noi" id="ten-giai"></h1>
+        <p id="luot"></p>
+        <div class="khung-so" id="khung-so"><div class="so-quay" id="so-quay" aria-hidden="true"></div></div>
+        <p class="doc" id="doc-kq" aria-live="assertive"></p>
+        <button class="quay" id="quay">Quay số</button>
+      </div>
     </div>
     <div class="bang" id="bang"></div>
-    <div class="hoa-roi" id="hoa-roi" aria-hidden="true"></div>
+    <canvas id="hu-truoc" aria-hidden="true"></canvas>
+    <p class="nguon-anh" id="nguon-anh"></p>
+    <div class="dieu-san"><button id="ve-bay" title="Phím B">Bày giải</button><button id="to-man" title="F11">Chiếu toàn màn hình</button></div>
   </section>
 </main>
 
 <div class="bao" id="bao" role="status" aria-live="polite"></div>
 <dialog id="hop"><form method="dialog" id="hop-trong"></form></dialog>
+<dialog id="hop-anh" aria-labelledby="ha-ten">
+  <div class="ha-dau"><h2 id="ha-ten"></h2><button class="phu" id="ha-xong">Xong</button></div>
+  <div class="ha-than">
+    <div class="ha-xem"><img id="ha-xem" alt="Ảnh đang chọn"><p class="nhac" id="ha-nguon"></p></div>
+    <div class="ha-chon">
+      <h3>Hình có sẵn</h3>
+      <div class="ha-luoi san-co" id="ha-san"></div>
+      <h3>Ảnh của bạn</h3>
+      <div class="hang"><button class="phu" id="ha-may">Chọn từ máy</button><button class="phu" id="ha-dan">Dán ảnh đã chép</button><button class="phu" id="ha-google">Mở Google Hình ảnh</button></div>
+      <p class="nhac">Trên Google: bấm phải vào ảnh, chọn “Sao chép hình ảnh”, rồi quay lại đây bấm Ctrl+V. Kéo thả ảnh vào đây cũng được.</p>
+      <label class="o"><input type="checkbox" id="ha-tach" checked>Tự tách nền trơn (ảnh sản phẩm nền trắng)</label>
+      <h3>Kho ảnh miễn phí trên mạng</h3>
+      <form class="hang" id="ha-tim"><input id="ha-tu" maxlength="120" aria-label="Từ khóa tìm ảnh"><button class="phu">Tìm ảnh</button></form>
+      <p class="nhac" id="ha-bao"></p>
+      <div class="ha-luoi" id="ha-kq"></div>
+    </div>
+  </div>
+</dialog>
+<input type="file" id="tep-anh" accept="image/png,image/jpeg,image/webp,image/avif,image/gif,image/bmp" hidden>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

@@ -9,8 +9,39 @@ const hoaChu = (s) => s.toLocaleUpperCase('vi');
 
 const DO_SO = '#8A0A0A';
 
+const DEFS = '<defs><linearGradient id="g-vang" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF8D6"/><stop offset=".38" stop-color="#FFDD85"/><stop offset=".6" stop-color="#EDB040"/><stop offset=".8" stop-color="#FFE39A"/><stop offset="1" stop-color="#C98A24"/></linearGradient>'
+  + '<linearGradient id="g-vien" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE9A8"/><stop offset=".25" stop-color="#C8872B"/><stop offset=".5" stop-color="#FFE9A8"/><stop offset=".75" stop-color="#B87420"/><stop offset="1" stop-color="#FFE9A8"/></linearGradient>'
+  + '<radialGradient id="g-hao"><stop offset="0" stop-color="#FFD27A" stop-opacity=".85"/><stop offset=".45" stop-color="#FF9A3C" stop-opacity=".34"/><stop offset="1" stop-color="#FF7A2A" stop-opacity="0"/></radialGradient>'
+  + '<radialGradient id="g-bong"><stop offset="0" stop-color="#000" stop-opacity=".6"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>';
+
+// Nhóm phần thưởng bên phải thân vé: món lớn nhất đứng giữa, tối đa bốn món nhỏ bày phía trước
+const coHinh = (than) => Math.min(1, than / 283) * 1.02;
+function nhomHinh(than, hinh) {
+  if (!hinh.length) return '';
+  const k = coHinh(than), xc = than - 70 * k, day = 71;
+  const mot = (u, x, y, w, h) => `<ellipse cx="${f(x)}" cy="${f(y - 0.6)}" rx="${f(w * 0.46)}" ry="${f(w * 0.075)}" fill="url(#g-bong)"/><image href="${u}" x="${f(x - w / 2)}" y="${f(y - h)}" width="${f(w)}" height="${f(h)}" preserveAspectRatio="xMidYMax meet"/>`;
+  let s = `<ellipse cx="${f(xc)}" cy="40" rx="${f(86 * k)}" ry="52" fill="url(#g-hao)"/>` + mot(hinh[0], xc, day, 88 * k, 64);
+  [[-49, 31], [49, 31], [-26, 25], [26, 25]].slice(0, hinh.length - 1).forEach(([dx, w], i) => { s += mot(hinh[i + 1], xc + dx * k, day + 2 + (i > 1 ? 3 : 0), w * k, w * 1.15 * k); });
+  return s;
+}
+const lua = (tep, nen) => (w) => `<rect width="${w}" height="100" fill="${nen}"/><image href="img/${tep}.jpg" width="${w}" height="100" preserveAspectRatio="xMidYMid slice"/>`;
+const VE_ANH = { can: 'trai', muc: '#FFF1CF', tieuDe: 'url(#g-vang)', so: '#A30D18', chuTo: ['Yeseva One', 400], chuNho: ['Lexend', 500], vietHoa: false, coTieuDe: 26, chua: [10, 12], duoi: [10, 10], khung: 'vang', anh: true, nhanSo: true, bong: true, phai: (than) => 143 * coHinh(than), hinh: (w, _ve, hinh) => nhomHinh(w, hinh) };
+
 // chua: phần hình chiếm ở bên phải / bên trái thân vé (đơn vị vé, cao = 100)
 export const MAU = {
+  nhungdo: { ...VE_ANH, ten: 'Lụa đỏ', nen: lua('lua-do', '#6E0711'), cuong: { nen: '#FFF9EC', muc: '#5C0810' } },
+  xanhdem: { ...VE_ANH, ten: 'Lụa xanh', nen: lua('lua-xanh', '#0A2166'), cuong: { nen: '#F6F9FF', muc: '#0B1F57' } },
+  anhcongty: {
+    ...VE_ANH, ten: 'Ảnh công ty', cuong: { nen: '#FFFDF8', muc: '#2A1210' }, rieng: true,
+    nen: (w, ve) => {
+      if (!ve?.anhNen) return `${lua('lua-do', '#6E0711')(w)}<rect width="${w}" height="100" fill="#000" opacity=".35"/>`;
+      const iw = Math.max(+w, 100 * ve.anhTiLe), ih = iw / ve.anhTiLe, t = ve.toi / 100;
+      return `<image href="${urlAnh(ve.anhNen)}" x="${f((w - iw) / 2)}" y="${f(-(ih - 100) * (ve.anhY / 100))}" width="${f(iw)}" height="${f(ih)}" preserveAspectRatio="none"/>`
+        + (ve.anChu ? `<linearGradient id="g-toi" x1="0" y1="0" x2="0" y2="1"><stop offset=".6" stop-opacity="0"/><stop offset="1" stop-opacity="${f(t)}"/></linearGradient>`
+          : `<linearGradient id="g-toi"><stop offset="0" stop-opacity="${f(t)}"/><stop offset=".42" stop-opacity="${f(t * 0.8)}"/><stop offset=".85" stop-opacity="${f(t * 0.12)}"/></linearGradient>`)
+        + `<rect width="${w}" height="100" fill="url(#g-toi)"/>`;
+    },
+  },
   codien: {
     ten: 'Cổ điển 2008', can: 'giua', muc: '#000', tieuDe: '#000', so: DO_SO,
     chuTo: ['Tinos', 700], chuNho: ['Tinos', 700], chuThuong: ['Tinos', 400], vietHoa: true, coTieuDe: 27, chua: [8, 73], duoi: [12, 14],
@@ -48,6 +79,8 @@ export const MAU = {
   },
 };
 
+export const urlAnh = (ref) => (ref.startsWith('anh:') ? `anh/${ref.slice(4)}` : `img/${ref.slice(4)}.webp`);
+
 // Đo chữ bằng canvas; test có thể thay bằng hàm khác
 let ctx;
 export function doChu(text, [ho, dam], co) {
@@ -83,32 +116,37 @@ export const RONG_CUONG = 82;
  * @returns {{rong:number, khuon:string, so:(chuoiSo:string)=>string}}
  *   khuon: nội dung <symbol>; so(): phần số in riêng cho từng vé
  */
-export function dungVe(ve, tiLe, do_ = doChu) {
+export function dungVe(ve, tiLe, hinhGiai = [], do_ = doChu) {
   const m = MAU[ve.mau] || MAU.codien;
   const rong = 100 * tiLe, xe = ve.cuong ? RONG_CUONG : 0, than = rong - xe;
-  const gia = ve.donGia > 0 ? `${tien(ve.donGia)} đồng` : 'Vé tặng';
+  const gia = ve.donGia > 0 ? `${tien(ve.donGia)} đồng` : 'Phiếu dự thưởng';
+  const mc = m.cuong?.muc || m.muc, hinhVe = m.anh && ve.hinhGiai && !(m.rieng && ve.anChu) ? hinhGiai : [];
   const viTri = [], thuong = m.chuThuong || ['Lexend', 400];
   let s = '';
 
   // ---- thân vé ----
   const le = m.khung ? 4 : 0;
-  let hinh = m.hinh(than);
-  s += `<clipPath id="than"><rect width="${f(than)}" height="100"/></clipPath><g transform="translate(${xe} 0)"><g clip-path="url(#than)">${m.nen(f(than))}${hinh}</g>`;
+  const hinh = m.hinh(than, ve, hinhVe);
+  s += `${m.anh ? DEFS : ''}<clipPath id="than"><rect width="${f(than)}" height="100"/></clipPath><g transform="translate(${xe} 0)"><g clip-path="url(#than)">${m.nen(f(than), ve)}${hinh}</g>`;
 
   let [trai, phai] = m.chua;
+  if (hinhVe.length) phai = m.phai(than);
+  const anChu = m.rieng && ve.anChu && ve.anhNen;
   const vung = () => than - trai - phai;
-  if (ve.logo) {
+  if (ve.logo && !anChu && !m.anh) {
     s += `<image href="${ve.logo}" x="${trai}" y="${le + 7}" width="22" height="22" preserveAspectRatio="xMidYMid meet"/>`;
   }
-  const lui = ve.logo ? 26 : 0;
+  const lui = ve.logo && !anChu && !m.anh ? 26 : 0, canhLogo = ve.logo && m.anh ? 24 : 0; // mẫu có ảnh: logo đứng cạnh tên đơn vị, nhường chỗ cho tiêu đề
   const giua = m.can === 'giua', xChu = (l = 0) => (giua ? trai + l + (vung() - l) / 2 : trai + l), neo = giua ? 'middle' : 'start';
 
   // xếp các dòng chữ thành một khối rồi canh giữa theo chiều cao
   const khoi = [];
-  if (ve.donVi.trim()) khoi.push({ ...vua(m.vietHoa ? hoaChu(ve.donVi.trim()) : ve.donVi.trim(), m.chuNho, m.vietHoa ? 9.4 : 8.6, vung() - lui, true, do_), phong: m.chuNho, mau: m.muc, sau: 1.6, l: lui });
+  if (!anChu) {
+  if (ve.donVi.trim()) khoi.push({ ...vua(m.vietHoa ? hoaChu(ve.donVi.trim()) : ve.donVi.trim(), m.chuNho, m.vietHoa ? 9.4 : 8.6, vung() - lui - canhLogo, true, do_), phong: m.chuNho, mau: m.muc, sau: canhLogo ? 3.4 : 1.6, l: lui + canhLogo, logo: canhLogo });
   if (ve.noiDung.trim()) khoi.push({ ...vua(m.vietHoa ? hoaChu(ve.noiDung.trim()) : ve.noiDung.trim(), m.chuTo, m.coTieuDe, vung() - lui, true, do_), phong: m.chuTo, mau: m.tieuDe, sau: 1.6, l: lui, to: true });
-  if (ve.dongPhu.trim()) khoi.push({ ...vua(m.vietHoa ? hoaChu(ve.dongPhu.trim()) : ve.dongPhu.trim(), m.vietHoa ? m.chuTo : m.chuNho, m.vietHoa ? 12 : 11, vung() - lui, false, do_), phong: m.vietHoa ? m.chuTo : m.chuNho, mau: m.muc, sau: 2.6, l: lui });
+  if (ve.dongPhu.trim()) khoi.push({ ...vua(m.vietHoa ? hoaChu(ve.dongPhu.trim()) : ve.dongPhu.trim(), m.vietHoa || m.anh ? m.chuTo : m.chuNho, m.anh ? 16 : m.vietHoa ? 12 : 11, vung() - lui, false, do_), phong: m.vietHoa || m.anh ? m.chuTo : m.chuNho, mau: m.anh ? m.tieuDe : m.muc, sau: 2.6, l: lui });
   if (ve.ghiChu.trim()) khoi.push({ ...vua(ve.ghiChu.trim().replace(/\s+/g, ' '), thuong, 6.2, vung() - lui, true, do_), phong: thuong, mau: m.muc, sau: 0, l: lui });
+  }
   // chữ hoa có dấu (Ổ, Ế) cao hơn chữ thường nên cần chừa phía trên nhiều hơn
   const LEN = m.vietHoa ? 0.94 : 0.93, XUONG = m.vietHoa ? 0.13 : 0.23;
   const caoDong = (k) => k.co * (LEN + XUONG);
@@ -117,8 +155,10 @@ export function dungVe(ve, tiLe, do_ = doChu) {
   let h = caoKhoi();
   if (h > cho) { const r = cho / h; khoi.forEach((k) => { k.co *= r; k.sau *= r; }); h = caoKhoi(); }
   let y = tren + (cho - h) / 2;
+  if (canhLogo && !anChu && !ve.donVi.trim()) s += `<image href="${ve.logo}" x="${trai}" y="${le + 5}" width="21" height="13" preserveAspectRatio="xMinYMid meet"/>`;
   for (const k of khoi) {
-    for (const d of k.dong) { y += caoDong(k); s += chu(xChu(k.l), y - k.co * XUONG, d, k.phong, k.co, k.mau, neo); }
+    if (k.logo) s += `<image href="${ve.logo}" x="${trai}" y="${f(y + (caoDong(k) * k.dong.length) / 2 - 7)}" width="21" height="14" preserveAspectRatio="xMinYMid meet"/>`;
+    for (const d of k.dong) { y += caoDong(k); if (m.bong) s += chu(xChu(k.l) + k.co * 0.025, y - k.co * XUONG + k.co * 0.045, d, k.phong, k.co, '#1C0204', neo, ' opacity=".62"'); s += chu(xChu(k.l), y - k.co * XUONG, d, k.phong, k.co, k.mau, neo); }
     y += k.sau;
   }
 
@@ -126,35 +166,38 @@ export function dungVe(ve, tiLe, do_ = doChu) {
   const yDuoi = 91;
   const nhanGia = ve.donGia > 0 ? `Giá vé ${gia}` : gia;
   const [dTrai, dPhai] = m.duoi, wGia = do_(nhanGia, m.chuNho, 7.6);
+  if (m.bong) s += chu(dTrai + 0.25, yDuoi + 0.4, nhanGia, m.chuNho, 7.6, '#1C0204', 'start', ' opacity=".7"');
   s += chu(dTrai, yDuoi, nhanGia, m.chuNho, 7.6, m.muc);
   s += '</g>';
-  viTri.push({ x: xe + than - dPhai, y: yDuoi, co: 13, neo: 'end', max: than - dTrai - dPhai - wGia - 7 });
+  viTri.push({ x: xe + than - dPhai - (m.nhanSo ? 5 : 0), y: yDuoi, co: 13, neo: 'end', max: than - dTrai - dPhai - wGia - 7, nhan: m.nhanSo });
 
   // ---- cuống vé ----
   if (ve.cuong) {
     const gx = xe / 2 + (m.khung ? 1.5 : 0), w = xe - (m.khung ? 18 : 16);
-    if (m.nenCuong) s += m.nen(xe);
+    if (m.cuong) s += `<rect width="${xe}" height="100" fill="${m.cuong.nen}"/>`; else if (m.nenCuong) s += m.nen(xe);
     const dau = vua(ve.donVi.trim() || 'Cuống vé', thuong, 4.8, w, true, do_);
     if (ve.dongTen) {
       const y0 = m.khung ? 15 : 13;
-      s += chu(gx, y0, m.vietHoa ? 'CUỐNG VÉ' : 'Cuống vé', m.chuNho, 7.4, m.muc, 'middle');
+      s += chu(gx, y0, m.vietHoa ? 'CUỐNG VÉ' : 'Cuống vé', m.chuNho, 7.4, mc, 'middle');
       viTri.push({ x: gx, y: y0 + 19, co: 15, neo: 'middle', max: w });
-      s += chu(gx, y0 + 29, gia, m.chuNho, 7, m.muc, 'middle');
+      s += chu(gx, y0 + 29, gia, m.chuNho, 7, mc, 'middle');
       const xl = gx - w / 2, xr = gx + w / 2;
-      ['Họ tên', 'Lớp, ĐT'].forEach((t, i) => {
+      ['Họ tên', /trường|mầm non|lớp|học sinh|sinh viên/i.test(ve.donVi) || !ve.donVi.trim() ? 'Lớp, ĐT' : 'Bộ phận, ĐT'].forEach((t, i) => {
         const yy = y0 + 45 + i * 15, wt = do_(t, thuong, 5.6);
-        s += chu(xl, yy, t, thuong, 5.6, m.muc) + `<path d="M${f(xl + wt + 2)} ${yy + 0.4}H${f(xr)}" stroke="${m.muc}" stroke-width=".5" stroke-dasharray=".5 1.4" stroke-linecap="round"/>`;
+        s += chu(xl, yy, t, thuong, 5.6, mc) + `<path d="M${f(xl + wt + 2)} ${yy + 0.4}H${f(xr)}" stroke="${mc}" stroke-width=".5" stroke-dasharray=".5 1.4" stroke-linecap="round"/>`;
       });
-      if (ve.donVi.trim()) { const cc = Math.min(4.6, dau.co); dau.dong.forEach((d, i) => { s += chu(gx, y0 + 70 + i * cc * 1.2 - (dau.dong.length - 1) * 1.5, d, thuong, cc, m.muc, 'middle'); }); }
+      if (ve.donVi.trim()) { const cc = Math.min(4.6, dau.co); dau.dong.forEach((d, i) => { s += chu(gx, y0 + 70 + i * cc * 1.2 - (dau.dong.length - 1) * 1.5, d, thuong, cc, mc, 'middle'); }); }
     } else {
-      s += chu(gx, 30, m.vietHoa ? 'CUỐNG VÉ' : 'Cuống vé', m.chuNho, 9, m.muc, 'middle');
+      s += chu(gx, 30, m.vietHoa ? 'CUỐNG VÉ' : 'Cuống vé', m.chuNho, 9, mc, 'middle');
       viTri.push({ x: gx, y: 54, co: 17, neo: 'middle', max: w });
-      s += chu(gx, 74, gia, m.chuNho, 8.6, m.muc, 'middle');
+      s += chu(gx, 74, gia, m.chuNho, 8.6, mc, 'middle');
     }
-    s += `<path d="M${xe} ${m.khung ? 5 : 1.5}V${m.khung ? 95 : 98.5}" stroke="${m.muc}" stroke-width="1" stroke-dasharray=".01 2.3" stroke-linecap="round"/>`;
+    s += `<path d="M${xe} ${m.khung ? 5 : 1.5}V${m.khung ? 95 : 98.5}" stroke="${mc}" stroke-width="1" stroke-dasharray=".01 2.3" stroke-linecap="round"/>`;
   }
 
   // ---- khung ----
+  if (m.khung === 'vang') s += `<rect x=".9" y=".9" width="${f(rong - 1.8)}" height="98.2" fill="none" stroke="url(#g-vien)" stroke-width="1.5"/><rect x="3.1" y="3.1" width="${f(rong - 6.2)}" height="93.8" rx="1.6" fill="none" stroke="url(#g-vien)" stroke-width=".45"/>`;
+  else
   if (m.khung === 'ba') s += [[0.5, 0.8], [2.1, 0.35], [3.8, 1]].map(([d, n]) => `<rect x="${d}" y="${d}" width="${f(rong - 2 * d)}" height="${100 - 2 * d}" fill="none" stroke="#000" stroke-width="${n}"/>`).join('');
   else if (m.khung === 'mot') s += `<rect x="1" y="1" width="${f(rong - 2)}" height="98" fill="none" stroke="${m.tieuDe}" stroke-width="1"/>`;
   else s += `<rect x=".2" y=".2" width="${f(rong - 0.4)}" height="99.6" fill="none" stroke="${m.muc}" stroke-width=".35"/>`;
@@ -165,7 +208,8 @@ export function dungVe(ve, tiLe, do_ = doChu) {
     const can = do_(t, chuSo, v0.co) + v0.co * 0.3 + do_('Số', m.chuNho, v0.co * 0.8), v = { ...v0, co: v0.co * Math.min(1, v0.max / can) };
     const tw = do_(t, chuSo, v.co), nhan = 'Số', nw = do_(nhan, m.chuNho, v.co * 0.8), k = v.co * 0.3;
     const x0 = v.neo === 'end' ? v.x - tw - k - nw : v.x - (tw + k + nw) / 2;
-    return chu(x0, v.y, nhan, m.chuNho, v.co * 0.8, m.muc) + chu(x0 + nw + k, v.y, t, chuSo, v.co, m.so);
+    if (v.nhan) { const l = v.co * 0.42, xn = x0 - l; return `<rect x="${f(xn)}" y="${f(v.y - v.co * 0.98)}" width="${f(tw + k + nw + 2 * l)}" height="${f(v.co * 1.28)}" rx="1.6" fill="#FFFBF0" stroke="url(#g-vien)" stroke-width=".7"/>${chu(x0, v.y - 0.3, nhan, m.chuNho, v.co * 0.8, '#5C0810')}${chu(x0 + nw + k, v.y - 0.3, t, chuSo, v.co, m.so)}`; }
+    return chu(x0, v.y, nhan, m.chuNho, v.co * 0.8, v.neo === 'middle' ? mc : m.muc) + chu(x0 + nw + k, v.y, t, chuSo, v.co, m.so);
   }).join('');
   return { rong, khuon: s, so };
 }
@@ -175,8 +219,8 @@ export const napPhong = () => Promise.all(PHONG_CAN.map((p) => document.fonts.lo
 
 let dem = 0;
 // Một vé hoàn chỉnh, đứng riêng (dùng cho xem trước)
-export function veSvg(ve, tiLe, chuoiSo) {
-  const { rong, khuon, so } = dungVe(ve, tiLe);
+export function veSvg(ve, tiLe, chuoiSo, hinhGiai = []) {
+  const { rong, khuon, so } = dungVe(ve, tiLe, hinhGiai);
   const id = `than${++dem}`;
   return `<svg viewBox="0 0 ${f(rong)} 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vé số ${thoat(chuoiSo)}">${khuon.replaceAll('"than"', `"${id}"`).replaceAll('#than)', `#${id})`)}${so(chuoiSo)}</svg>`;
 }

@@ -25,11 +25,13 @@ jobs:
 
       # Mở đúng bản vừa đóng gói: nhập vé, tạo PDF, quay hết các giải, xuất biên bản, chụp màn hình
       - name: Kiểm thử bản .exe
-        timeout-minutes: 5
+        timeout-minutes: 9
         shell: pwsh
         run: |
           $env:CYBERLOTTER_SMOKE = "$env:RUNNER_TEMP\kiem-thu"
           $env:CYBERLOTTER_DATA = "$env:RUNNER_TEMP\du-lieu"
+          $env:CYBERLOTTER_MANG = "1"
+          $env:CYBERLOTTER_SIZE = "1366x768"
           $p = Start-Process "release\win-unpacked\CyberLotter.exe" -PassThru -Wait -RedirectStandardOutput "$env:RUNNER_TEMP\smoke.log" -RedirectStandardError "$env:RUNNER_TEMP\smoke.err"
           Get-Content "$env:RUNNER_TEMP\smoke.log" -Encoding utf8
           if ($p.ExitCode -ne 0 -or -not (Select-String "$env:RUNNER_TEMP\smoke.log" -Pattern "SMOKE_OK")) { Get-Content "$env:RUNNER_TEMP\smoke.err" -Encoding utf8; exit 1 }
@@ -58,8 +60,11 @@ jobs:
       - name: Lấy ảnh màn hình cho trang tải về
         shell: pwsh
         run: |
-          Copy-Item "$env:RUNNER_TEMP\kiem-thu\2-mai-vang.png" release\Anh-in-ve.png
-          Copy-Item "$env:RUNNER_TEMP\kiem-thu\7-giua-chung.png" release\Anh-quay-so.png
+          $k = "$env:RUNNER_TEMP\kiem-thu"
+          Copy-Item "$k\1-bay-giai.png" release\Anh-bay-giai.png
+          Copy-Item "$k\10-trung-giai.png" release\Anh-quay-so.png
+          Copy-Item "$k\2-in-ve.png" release\Anh-in-ve.png
+          if (Test-Path "$k\5-tim-anh.png") { Copy-Item "$k\5-tim-anh.png" release\Anh-tim-anh.png }
       - id: ver
         shell: bash
         run: echo "v=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
@@ -75,7 +80,9 @@ jobs:
             release/*.exe
             release/Anh-*.png
           body: |
-            In vé số và quay số vui xuân cho trường học, hội đoàn. Miễn phí, chạy không cần mạng. Windows 10/11 (64-bit).
+            In vé số và quay số trúng thưởng cho trường học, hội đoàn, tiệc tất niên công ty. Miễn phí. Windows 10/11 (64-bit).
+
+            Mới trong bản 2.1: sân khấu 3D nhung đỏ và nhung xanh, bày giải lên bục, 18 hình phần thưởng có sẵn, dán danh sách giải, tìm và dán ảnh từ mạng, nền riêng của công ty cho cả sân khấu lẫn vé, pháo hoa khi trúng. Bộ vé lưu từ bản 2.0 vẫn mở được.
 
             - **CyberLotter-Cai-dat**: bộ cài, có lối tắt ngoài màn hình
             - **CyberLotter-Chay-ngay**: chép vào USB, bấm đúp là chạy
