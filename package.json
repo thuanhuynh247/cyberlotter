@@ -1,0 +1,26 @@
+{
+  "name": "cyberlotter",
+  "productName": "CyberLotter",
+  "version": "2.0.0",
+  "description": "Phần mềm in vé số và quay số vui xuân cho trường học, hội đoàn. Miễn phí.",
+  "author": "CyberLotter",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "fonts": "node scripts/fonts.mjs",
+    "build:win": "electron-builder --win"
+  },
+  "devDependencies": {
+    "@fontsource/alfa-slab-one": "^6.0.0",
+    "@fontsource/baloo-2": "^6.0.0",
+    "@fontsource/lexend": "^6.0.0",
+    "@fontsource/tinos": "^6.0.0",
+    "@fontsource/yeseva-one": "^6.0.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}

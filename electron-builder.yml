@@ -1,0 +1,27 @@
+appId: vn.cyberlotter.app
+productName: CyberLotter
+copyright: CyberLotter, miễn phí theo giấy phép MIT
+directories: { output: release, buildResources: build }
+files: [app/**, electron/**, build/icon.png, package.json]
+asar: true
+electronLanguages: [vi, en-US]
+fileAssociations:
+  - { ext: cyberlotter, name: Bộ vé CyberLotter, role: Editor }
+win:
+  icon: build/icon.png
+  target:
+    - { target: nsis, arch: [x64] }
+    - { target: portable, arch: [x64] }
+nsis:
+  artifactName: CyberLotter-Cai-dat-${version}.${ext}
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  shortcutName: CyberLotter
+  installerLanguages: [vi_VN]
+  language: "1066"
+  deleteAppDataOnUninstall: false
+portable:
+  artifactName: CyberLotter-Chay-ngay-${version}.${ext}
+publish: null

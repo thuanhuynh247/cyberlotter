@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:">
+<meta name="viewport" content="width=device-width">
+<title>CyberLotter</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="thanh">
+  <button class="ten" id="gioi-thieu" title="Giới thiệu CyberLotter"><svg id="bieu-tuong" viewBox="0 0 32 32" aria-hidden="true"></svg>CyberLotter</button>
+  <nav role="tablist" aria-label="Màn hình">
+    <button role="tab" id="t-in" aria-controls="m-in" aria-selected="true">In vé</button>
+    <button role="tab" id="t-quay" aria-controls="m-quay" aria-selected="false">Quay số</button>
+  </nav>
+  <div class="tep">
+    <button id="bo-moi">Bộ vé mới</button>
+    <button id="bo-mo" title="Ctrl+O">Mở</button>
+    <button id="bo-luu" title="Ctrl+S">Lưu</button>
+  </div>
+</header>
+
+<main class="man" id="m-in" role="tabpanel" aria-labelledby="t-in">
+  <form class="cuong" id="mau-nhap" autocomplete="off">
+    <label for="donVi">Đơn vị</label>
+    <input id="donVi" maxlength="120" placeholder="Tên trường, hội, lớp">
+    <label for="noiDung">Nội dung</label>
+    <input id="noiDung" maxlength="80">
+    <label for="dongPhu">Dòng phụ</label>
+    <input id="dongPhu" maxlength="80">
+    <label for="donGia">Đơn giá</label>
+    <div class="hang"><input id="donGia" class="so" inputmode="numeric" maxlength="11"><span>đồng</span></div>
+    <label for="tuSo">In từ số</label>
+    <div class="hang"><input id="tuSo" class="so" inputmode="numeric" maxlength="6"><label for="soLuong">Số lượng</label><input id="soLuong" class="so" inputmode="numeric" maxlength="6"></div>
+    <p class="nhac" id="nhac-so" hidden></p>
+    <label for="ghiChu">Ghi chú</label>
+    <textarea id="ghiChu" rows="2" maxlength="160" placeholder="Giờ quay, nơi nhận thưởng"></textarea>
+    <span class="nhan">Logo</span>
+    <div class="hang"><img id="logo-xem" alt="Logo trên vé" hidden><button type="button" class="phu" id="logo-chon">Chọn ảnh</button><button type="button" class="chu" id="logo-bo" hidden>Bỏ logo</button><input type="file" id="logo-tep" accept="image/png,image/jpeg,image/webp" hidden></div>
+
+    <hr>
+    <span class="nhan">Cuống vé</span>
+    <div class="cot"><label class="o"><input type="checkbox" id="cuong">In cuống để giữ lại</label><label class="o"><input type="checkbox" id="dongTen">Có chỗ ghi tên, lớp người mua</label></div>
+    <span class="nhan" id="l-moito">Mỗi tờ A4</span>
+    <div class="chon" role="radiogroup" aria-labelledby="l-moito" id="moiTo"></div>
+    <span class="nhan" id="l-thutu">Đánh số</span>
+    <div class="thutu" role="radiogroup" aria-labelledby="l-thutu" id="xepChong"></div>
+  </form>
+
+  <section class="than" aria-label="Xem trước">
+    <div class="tap" id="tap"><div class="ve" id="ve"></div></div>
+    <div class="lat"><output id="so-dau"></output><input type="range" id="lat" aria-label="Lật xem từng vé" min="0" step="1"><output id="so-cuoi"></output></div>
+    <div class="cac-mau" role="radiogroup" aria-label="Mẫu vé" id="cac-mau"></div>
+    <div class="ban-in">
+      <div class="cac-to" id="cac-to"></div>
+      <div class="lenh">
+        <p id="tom-tat"></p>
+        <div class="nut"><button class="chinh" id="in-ve" title="Ctrl+P">In vé</button><button class="phu" id="pdf-ve">Lưu PDF</button></div>
+        <button class="chu" id="in-thu">In thử một tờ</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<main class="man" id="m-quay" role="tabpanel" aria-labelledby="t-quay" hidden>
+  <aside class="cuong giai">
+    <h2>Các giải, quay từ trên xuống</h2>
+    <div id="ds-giai"></div>
+    <button class="phu" id="them-giai">Thêm giải</button>
+    <h2><label for="chuaBan">Vé chưa bán, không tham gia quay</label></h2>
+    <textarea id="chuaBan" rows="2" placeholder="Ví dụ: 1005, 1010-1020"></textarea>
+    <p class="nhac" id="nhac-ban"></p>
+    <div class="nut bienban"><button class="phu" id="bb-in">In biên bản</button><button class="phu" id="bb-pdf">Lưu biên bản PDF</button></div>
+    <button class="chu" id="xoa-kq" hidden>Xóa kết quả, quay lại từ đầu</button>
+  </aside>
+  <section class="san" id="san" aria-label="Sân khấu quay số">
+    <button class="to-man" id="to-man" title="F11">Chiếu toàn màn hình</button>
+    <div class="cuoc">
+      <h1 id="ten-giai"></h1>
+      <p id="luot"></p>
+      <div class="so-quay" id="so-quay" aria-hidden="true"></div>
+      <p class="doc" id="doc-kq" aria-live="assertive"></p>
+      <button class="quay" id="quay">Quay số</button>
+    </div>
+    <div class="bang" id="bang"></div>
+    <div class="hoa-roi" id="hoa-roi" aria-hidden="true"></div>
+  </section>
+</main>
+
+<div class="bao" id="bao" role="status" aria-live="polite"></div>
+<dialog id="hop"><form method="dialog" id="hop-trong"></form></dialog>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
