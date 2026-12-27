@@ -4,9 +4,13 @@ Phần mềm in vé số và quay số vui xuân cho trường học, hội đo�
 
 Bản đầu tiên ra đời khoảng năm 2007 ở Huế, viết giúp một trường tiểu học in vé quay số cho học sinh. Bản 2.0 viết lại từ đầu trên cùng ý tưởng.
 
+![Màn hình in vé](https://github.com/thuanhuynh247/cyberlotter/releases/latest/download/Anh-in-ve.png)
+
+![Màn hình quay số](https://github.com/thuanhuynh247/cyberlotter/releases/latest/download/Anh-quay-so.png)
+
 ## Tải về
 
-Vào mục **Releases** của kho này:
+Vào mục [Releases](https://github.com/thuanhuynh247/cyberlotter/releases/latest):
 
 - `CyberLotter-Cai-dat-….exe`: bộ cài, có lối tắt ngoài màn hình
 - `CyberLotter-Chay-ngay-….exe`: chép vào USB, bấm đúp là chạy

@@ -55,6 +55,11 @@ jobs:
             ${{ runner.temp }}/kiem-thu
             ${{ runner.temp }}/smoke.*
 
+      - name: Lấy ảnh màn hình cho trang tải về
+        shell: pwsh
+        run: |
+          Copy-Item "$env:RUNNER_TEMP\kiem-thu\2-mai-vang.png" release\Anh-in-ve.png
+          Copy-Item "$env:RUNNER_TEMP\kiem-thu\7-giua-chung.png" release\Anh-quay-so.png
       - id: ver
         shell: bash
         run: echo "v=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
@@ -66,7 +71,9 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: CyberLotter ${{ steps.ver.outputs.v }}
           make_latest: true
-          files: release/*.exe
+          files: |
+            release/*.exe
+            release/Anh-*.png
           body: |
             In vé số và quay số vui xuân cho trường học, hội đoàn. Miễn phí, chạy không cần mạng. Windows 10/11 (64-bit).
 
