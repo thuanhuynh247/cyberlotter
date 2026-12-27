@@ -50,14 +50,14 @@ module.exports = async ({ chinh, taoPdf, thuMuc, tepLuu, kemAnh, docBoVe, timAnh
     const r = await timAnh('Honda motor scooter'); console.log('OK tìm ảnh mạng:', r.anh.length, 'ảnh', r.loi ? '(LỖI)' : '');
     if (r.anh.length) { const u = await taiAnh(r.anh[0].to); console.log('OK tải ảnh mạng:', u.slice(0, 22), Math.round(u.length / 1365), 'KB,', r.anh[0].nguon); await nhap('ha-tu', 'Honda motor scooter'); await js(`document.querySelector('#ha-tim button').click()`); await cho(`[...document.querySelectorAll('#ha-kq img')].filter(i=>i.naturalWidth).length>=6`, 'lưới ảnh mạng', 45000); await js(`document.getElementById('ha-kq').scrollIntoView()`); await chup('5-tim-anh'); }
   }
-  await bam('#ha-xong');
+  await bam('#ha-san [data-k=noicom]'); await bam('#ha-xong'); // trả lại hình có sẵn để ảnh chụp giới thiệu cho đẹp
   await js(`document.getElementById('san').dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:${tep(anhThu[0], 'image/jpeg')}}))`);
   await cho(`document.getElementById('san').classList.contains('rieng')&&document.getElementById('phong-anh').naturalWidth===1600`, 'nền công ty'); await nghi(700); await chup('6-nen-cong-ty');
   await bam('#t-in'); await js(`document.querySelector('.than').dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:${tep(anhThu[0], 'image/jpeg')}}))`);
   await cho(`document.querySelector('#cac-mau [data-v=anhcongty]').getAttribute('aria-checked')==='true'`, 'vé nền công ty'); await nghi(700); await chup('7-ve-nen-cong-ty');
   // lưu ra tệp rồi mở lại: ảnh đi kèm
   tt = luuRa(); const goi = path.join(thuMuc, 'thu.cyberlotter'); fs.writeFileSync(goi, kemAnh(tt));
-  const lai = docBoVe(goi); dung(Object.keys(JSON.parse(fs.readFileSync(goi, 'utf8')).anh).length === 2 && lai.tt.ve.anhNen === tt.ve.anhNen && !lai.tt.anh, 'tệp bộ vé mang theo ảnh');
+  const lai = docBoVe(goi); dung(Object.keys(JSON.parse(fs.readFileSync(goi, 'utf8')).anh).length === 1 && lai.tt.ve.anhNen === tt.ve.anhNen && !lai.tt.anh, 'tệp bộ vé mang theo ảnh');
   await js(`document.querySelector('#cac-mau [data-v=nhungdo]').click()`);
 
   await bam('#t-quay'); await bam('#nen-chon [data-v=do]'); await nhap('chuaBan', '1090-1099');
