@@ -1,9 +1,9 @@
 {
-  "name": "cyberlotter",
-  "productName": "CyberLotter",
-  "version": "2.1.0",
-  "description": "Phần mềm in vé số và quay số trúng thưởng cho trường học, hội đoàn, công ty. Miễn phí.",
-  "author": "CyberLotter",
+  "name": "xo-so-vui",
+  "productName": "Xo So Vui",
+  "version": "3.0.0",
+  "description": "Xổ Số Vui: in vé số và quay số trúng thưởng cho trường học, công ty, hội đoàn. AT Solution.",
+  "author": "AT Solution",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -17,10 +17,14 @@
   "devDependencies": {
     "@fontsource/alfa-slab-one": "^6.0.0",
     "@fontsource/baloo-2": "^6.0.0",
+    "@fontsource/bungee": "^6.0.1",
     "@fontsource/lexend": "^6.0.0",
+    "@fontsource/lobster": "^6.0.1",
+    "@fontsource/mali": "^6.0.1",
     "@fontsource/tinos": "^6.0.0",
     "@fontsource/yeseva-one": "^6.0.0",
     "electron": "^45.8.2",
-    "electron-builder": "^26.18.0"
+    "electron-builder": "^26.18.0",
+    "qrcode-svg": "^1.1.0"
   }
 }

@@ -1,28 +1,30 @@
-appId: vn.cyberlotter.app
-productName: CyberLotter
-copyright: CyberLotter, miễn phí theo giấy phép MIT
+appId: vn.atsolution.xosovui
+productName: Xo So Vui
+copyright: AT Solution, miễn phí theo giấy phép MIT
 directories: { output: release, buildResources: build }
 files: [app/**, electron/**, build/icon.png, package.json]
-# scripts/3d chỉ dùng để dựng hình, không đóng gói theo
 asar: true
 electronLanguages: [vi, en-US]
 fileAssociations:
-  - { ext: cyberlotter, name: Bộ vé CyberLotter, role: Editor }
+  - { ext: xosovui, name: Chương trình Xổ Số Vui, role: Editor }
 win:
   icon: build/icon.png
+  legalTrademarks: AT Solution
   target:
     - { target: nsis, arch: [x64] }
     - { target: portable, arch: [x64] }
+# Tên tệp không kèm số phiên bản để đường dẫn tải và mã QR luôn trỏ tới bản mới nhất
 nsis:
-  artifactName: CyberLotter-Cai-dat-${version}.${ext}
+  artifactName: Xo-So-Vui-Cai-dat.${ext}
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: always
-  shortcutName: CyberLotter
+  shortcutName: Xổ Số Vui
+  uninstallDisplayName: Xổ Số Vui ${version}
   installerLanguages: [vi_VN]
   language: "1066"
   deleteAppDataOnUninstall: false
 portable:
-  artifactName: CyberLotter-Chay-ngay-${version}.${ext}
+  artifactName: Xo-So-Vui-Chay-ngay.${ext}
 publish: null

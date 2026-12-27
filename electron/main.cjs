@@ -5,10 +5,10 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 
 const GOC = path.join(__dirname, '..', 'app');
-const TEN = 'CyberLotter';
-const KHOI = process.env.CYBERLOTTER_SMOKE; // thư mục ghi kết quả kiểm thử khói
-if (process.env.CYBERLOTTER_DATA) app.setPath('userData', process.env.CYBERLOTTER_DATA);
-app.setAppUserModelId('vn.cyberlotter.app');
+const TEN = 'Xổ Số Vui';
+const KHOI = process.env.XSV_SMOKE; // thư mục ghi kết quả kiểm thử khói
+if (process.env.XSV_DATA) app.setPath('userData', process.env.XSV_DATA);
+app.setAppUserModelId('vn.atsolution.xosovui');
 
 // Tắt các kết nối nền của Chromium: ứng dụng không cần mạng
 for (const s of ['disable-component-update', 'disable-background-networking', 'disable-domain-reliability', 'no-pings']) app.commandLine.appendSwitch(s);
@@ -17,8 +17,8 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: t
 if (!app.requestSingleInstanceLock()) app.quit();
 
 let chinh = null;
-// Bấm đúp vào tệp .cyberlotter: Windows truyền đường dẫn qua tham số dòng lệnh
-const timTep = (argv) => argv.slice(1).find((a) => /\.cyberlotter$/i.test(a) && fs.existsSync(a)) || null;
+// Bấm đúp vào tệp .xosovui (hoặc .cyberlotter của bản cũ): Windows truyền đường dẫn qua tham số dòng lệnh
+const timTep = (argv) => argv.slice(1).find((a) => /\.(xosovui|cyberlotter)$/i.test(a) && fs.existsSync(a)) || null;
 let tepCho = timTep(process.argv);
 function docBoVe(tep) {
   const ten = path.basename(tep);
@@ -55,7 +55,7 @@ function kemAnh(tt) {
 }
 
 // ---------- tìm và tải ảnh trên mạng: phiên riêng, chỉ chạy khi người dùng bấm tìm ----------
-const UA = `CyberLotter/${app.getVersion()} (https://github.com/thuanhuynh247/cyberlotter)`;
+const UA = `XoSoVui/${app.getVersion()} (https://github.com/thuanhuynh247/cyberlotter)`;
 const mang = () => session.fromPartition('tai-anh');
 async function goiMang(url, han = 15000) {
   const u = new URL(url);
@@ -95,7 +95,34 @@ async function timAnh(q) {
   for (let i = 0; i < Math.max(x.length, y.length); i++) for (const k of [y[i], x[i]]) if (k?.to && k.nho && !co.has(k.to)) { co.add(k.to); anh.push(k); }
   return { anh: anh.slice(0, 30) };
 }
-const tepLuu = () => path.join(app.getPath('userData'), 'bo-ve-dang-lam.json');
+
+// ---------- kho chương trình: mỗi chương trình một tệp ----------
+const MA = /^[a-z0-9]{4,32}$/;
+const thuMucCT = () => path.join(app.getPath('userData'), 'chuong-trinh');
+const thuMucXoa = () => path.join(app.getPath('userData'), 'da-xoa');
+const tepCT = (ma) => { if (!MA.test(String(ma))) throw new Error('Mã chương trình không hợp lệ'); return path.join(thuMucCT(), `${ma}.json`); };
+const tepCaiDat = () => path.join(app.getPath('userData'), 'cai-dat.json');
+const maMoi = () => Date.now().toString(36) + crypto.randomBytes(3).toString('hex');
+const docJson = (t) => { try { return JSON.parse(fs.readFileSync(t, 'utf8')); } catch { return null; } };
+function dsChuongTrinh() {
+  fs.mkdirSync(thuMucCT(), { recursive: true });
+  return fs.readdirSync(thuMucCT()).filter((f) => /^[a-z0-9]{4,32}\.json$/.test(f)).map((f) => ({ ma: f.slice(0, -5), sua: fs.statSync(path.join(thuMucCT(), f)).mtimeMs, tt: docJson(path.join(thuMucCT(), f)) })).filter((x) => x.tt).sort((a, b) => b.sua - a.sua);
+}
+// Bản 2.x (CyberLotter) chỉ giữ một bộ vé: chuyển sang kho mới một lần, tệp cũ để nguyên
+function chuyenBanCu() {
+  const caiDat = docJson(tepCaiDat()) || {};
+  if (caiDat.daChuyen) return;
+  const goc = [app.getPath('userData'), path.join(app.getPath('appData'), 'CyberLotter'), path.join(app.getPath('appData'), 'cyberlotter')];
+  for (const g of process.env.XSV_DATA ? goc.slice(0, 1) : goc) {
+    const cu = docJson(path.join(g, 'bo-ve-dang-lam.json'));
+    if (!cu?.ve) continue;
+    try { if (fs.existsSync(path.join(g, 'anh')) && path.join(g, 'anh') !== khoAnh()) fs.cpSync(path.join(g, 'anh'), khoAnh(), { recursive: true, force: false }); } catch (e) { console.warn('chuyen anh', e.message); }
+    fs.mkdirSync(thuMucCT(), { recursive: true });
+    const ma = maMoi(); ghiAnToan(tepCT(ma), JSON.stringify(cu)); caiDat.dangMo = ma;
+    break;
+  }
+  caiDat.daChuyen = true; fs.mkdirSync(app.getPath('userData'), { recursive: true }); ghiAnToan(tepCaiDat(), JSON.stringify(caiDat));
+}
 
 // Ghi ra tệp tạm rồi đổi tên: mất điện giữa chừng cũng không hỏng kết quả quay số
 function ghiAnToan(tep, noiDung) {
@@ -110,7 +137,7 @@ const webPreferences = () => ({ contextIsolation: true, sandbox: true, nodeInteg
 function moCuaSo() {
   const { width, height } = screen.getPrimaryDisplay().workAreaSize;
   chinh = new BrowserWindow({
-    width: Math.min(1360, width), height: Math.min(820, height), minWidth: 1040, minHeight: 640,
+    width: Math.min(1360, width), height: Math.min(820, height), minWidth: 1080, minHeight: 640,
     title: TEN, backgroundColor: '#3A050A', show: false,
     icon: path.join(__dirname, '..', 'build', 'icon.png'),
     titleBarStyle: 'hidden', titleBarOverlay: { color: '#2A0307', symbolColor: '#FFE2A0', height: 46 },
@@ -157,8 +184,14 @@ function dangKy() {
     if (e.senderFrame?.url !== 'app://cyberlotter/index.html') throw new Error('Nguồn gọi không hợp lệ');
     return ham(...a);
   });
-  goi('doc', () => { try { return JSON.parse(fs.readFileSync(tepLuu(), 'utf8')); } catch { return null; } });
-  goi('ghi', (tt) => { fs.mkdirSync(app.getPath('userData'), { recursive: true }); ghiAnToan(tepLuu(), JSON.stringify(tt)); return true; });
+  goi('ds', () => ({ ds: dsChuongTrinh(), dangMo: docJson(tepCaiDat())?.dangMo || '' }));
+  goi('ghi', (ma, tt) => { fs.mkdirSync(thuMucCT(), { recursive: true }); ghiAnToan(tepCT(ma), JSON.stringify(tt)); return true; });
+  goi('ma-moi', maMoi);
+  goi('dang-mo', (ma) => { ghiAnToan(tepCaiDat(), JSON.stringify({ ...docJson(tepCaiDat()), dangMo: MA.test(String(ma)) ? ma : '' })); });
+  goi('xoa', (ma) => { fs.mkdirSync(thuMucXoa(), { recursive: true }); fs.renameSync(tepCT(ma), path.join(thuMucXoa(), `${ma}.json`)); return true; });
+  goi('hoan-tac', (ma) => { fs.renameSync(path.join(thuMucXoa(), path.basename(tepCT(ma))), tepCT(ma)); return true; });
+  goi('chep-chu', (s) => { clipboard.writeText(String(s).slice(0, 2000)); });
+  goi('mo-trang-tai', () => shell.openExternal('https://github.com/thuanhuynh247/cyberlotter/releases/latest'));
   goi('in', inRaMay);
   goi('pdf', async (viec, goiY) => {
     const r = await dialog.showSaveDialog(chinh, { title: 'Lưu PDF', defaultPath: path.join(app.getPath('documents'), `${tenTep(goiY)}.pdf`), filters: [{ name: 'PDF', extensions: ['pdf'] }] });
@@ -169,13 +202,13 @@ function dangKy() {
   });
   goi('mo-pdf', () => (tepVuaLuu ? shell.openPath(tepVuaLuu) : ''));
   goi('luu-bo-ve', async (tt, goiY) => {
-    const r = await dialog.showSaveDialog(chinh, { title: 'Lưu bộ vé', defaultPath: path.join(app.getPath('documents'), `${tenTep(goiY)}.cyberlotter`), filters: [{ name: 'Bộ vé CyberLotter', extensions: ['cyberlotter'] }] });
+    const r = await dialog.showSaveDialog(chinh, { title: 'Lưu chương trình ra tệp', defaultPath: path.join(app.getPath('documents'), `${tenTep(goiY)}.xosovui`), filters: [{ name: 'Chương trình Xổ Số Vui', extensions: ['xosovui'] }] });
     if (r.canceled) return null;
     ghiAnToan(r.filePath, kemAnh(tt));
     return path.basename(r.filePath);
   });
   goi('mo-bo-ve', async () => {
-    const r = await dialog.showOpenDialog(chinh, { title: 'Mở bộ vé', properties: ['openFile'], filters: [{ name: 'Bộ vé CyberLotter', extensions: ['cyberlotter', 'json'] }] });
+    const r = await dialog.showOpenDialog(chinh, { title: 'Mở chương trình', properties: ['openFile'], filters: [{ name: 'Chương trình Xổ Số Vui', extensions: ['xosovui', 'cyberlotter', 'json'] }] });
     if (r.canceled) return null;
     return docBoVe(r.filePaths[0]);
   });
@@ -208,10 +241,11 @@ app.whenReady().then(async () => {
   session.defaultSession.setPermissionRequestHandler((_w, _q, tra) => tra(false));
   session.defaultSession.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] }, (_d, tra) => tra({ cancel: true }));
   Menu.setApplicationMenu(null);
+  chuyenBanCu();
   dangKy();
   moCuaSo();
   if (KHOI) {
-    try { await require('./smoke.cjs')({ chinh, taoPdf, thuMuc: KHOI, tepLuu, kemAnh, docBoVe, timAnh, taiAnh }); app.exit(0); } catch (e) { console.error('SMOKE_FAIL', e); app.exit(1); }
+    try { await require('./smoke.cjs')({ chinh, taoPdf, thuMuc: KHOI, dsChuongTrinh, kemAnh, docBoVe, timAnh, taiAnh }); app.exit(0); } catch (e) { console.error('SMOKE_FAIL', e); app.exit(1); }
   }
 });
 app.on('second-instance', (_e, argv) => { if (chinh) { tepCho = timTep(argv); if (tepCho) chinh.webContents.send('co-tep'); if (chinh.isMinimized()) chinh.restore(); chinh.focus(); } });

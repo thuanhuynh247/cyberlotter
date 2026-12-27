@@ -24,6 +24,7 @@ def nhieu(x, seed, k=6):
 
 MAU = {
     'do':   dict(nhung='#7d0612', sang='#d8303a', san='#3c0308', den=(1, .74, .52), vien=(1, .45, .20), nen=(.05, .008, .008)),
+    'hoi':  dict(nhung='#0c86ab', sang='#8fe9ff', san='#06384f', den=(1, .90, .74), vien=(1, .72, .35), nen=(.02, .07, .09)),
     'xanh': dict(nhung='#0b2a86', sang='#6fa4ff', san='#040d2e', den=(1, .80, .56), vien=(.35, .55, 1), nen=(.006, .012, .05)),
 }
 
@@ -72,6 +73,13 @@ def san(kieu):
     sm = mat('be', c['san'], .16, coat=1)
     for r, h0, h1 in ((6.6, 0, .16), (5.7, .16, .32)):
         cyl(r, h1 - h0, (0, 2.4, (h0 + h1) / 2), sm, .02, v=256); tor(r, .030, (0, 2.4, h1 - .012), v, M=256, N=12); tor(r + .004, .012, (0, 2.4, h0 + .035), mat('led', '#fff', emit=(1, .45, .12), strength=4.5), M=256, N=8)
+    if kieu == 'hoi': # chùm bóng bay hai bên
+        rnd = random.Random(3); BB = ['#ff5a3c', '#ffc21a', '#ffffff', '#ff7fa8', '#ff9a2e', '#7ed957']
+        for s_ in (-1, 1):
+            for k in range(15):
+                x = s_ * (6.5 + rnd.uniform(-1.25, 1.35)); z = 5.0 + rnd.uniform(-1.5, 1.8); y = .3 + rnd.uniform(-.9, .8); R = rnd.uniform(.40, .60)
+                b = mat(f'bb{s_}{k}', BB[k % 6], .12, coat=1, spec=.6); sph(R, (x, y, z), b, (1, 1, 1.18)); cyl(.06, .09, (x, y, z - R * 1.20), b, 0, r2=.02, v=24)
+                tube([(x, y, z - R * 1.22), (x + rnd.uniform(-.2, .2), y, (z + 1.2) / 2), (s_ * 6.5 + rnd.uniform(-.1, .1), .4, .9)], .010, mat('day', '#fff3d8', .6))
     # ánh sáng
     area((0, -5, 10.5), (0, 5, 3.5), 5, 820, c['den'], 2.5)
     for s in (-1, 1): area((s * 9, -4, 8.5), (s * 5, 5, 3), 2.2, 560, c['den']); area((s * 9.4, -3.5, 6), (s * 7.4, 2.4, 3), 1.6, 300, c['vien'])
@@ -81,8 +89,8 @@ def san(kieu):
 
 def buc(kieu, ten, H, W):
     c = MAU[kieu]; reset(); world(.6, (.22, .07, .04), (.62, .40, .28), (.42, .26, .20))
-    v = mat('vang', '#ffc654', .24, 1); th = mat('than', {'do': '#8a0810', 'xanh': '#0a2478'}[kieu], .22, coat=1)
-    cyl(1.0, H - .10, (0, 0, (H - .10) / 2), th, .004, v=256); cyl(1.045, .085, (0, 0, H - .0425), v, .018, v=256, seg=6); cyl(1.0, .012, (0, 0, H + .002), mat('mat', {'do': '#7a0810', 'xanh': '#0c2a86'}[kieu], .55, spec=.15), .004, v=256)
+    v = mat('vang', '#ffc654', .24, 1); th = mat('than', {'do': '#8a0810', 'xanh': '#0a2478', 'hoi': '#d2451c'}[kieu], .22, coat=1)
+    cyl(1.0, H - .10, (0, 0, (H - .10) / 2), th, .004, v=256); cyl(1.045, .085, (0, 0, H - .0425), v, .018, v=256, seg=6); cyl(1.0, .012, (0, 0, H + .002), mat('mat', {'do': '#7a0810', 'xanh': '#0c2a86', 'hoi': '#b8380f'}[kieu], .55, spec=.15), .004, v=256)
     cyl(1.045, .055, (0, 0, .0275), v, .014, v=256); tor(1.008, .010, (0, 0, H - .115), mat('led', '#fff', emit=(1, .50, .15), strength=5), M=256, N=8)
     area((-2.6, -4, 3.4), (0, 0, H), 2.4, 260, (1, .92, .82)); area((2.8, -3.6, 1.6), (0, 0, H / 2), 1.0, 110, (1, .75, .5), 2.4); area((3.2, 1.2, 1.4), (0, 0, H / 2), .6, 260, (1, .55, .22), 2); area((-3.2, 1.2, 1.4), (0, 0, H / 2), .6, 260, (1, .55, .22), 2); area((0, -7, .6), (0, 0, H / 2), 2.5, 90, (1, .85, .65), .5)
     camera((0, -9, 1.25 + H / 2), (0, 0, H / 2), 80); vua_khung(W, .985); render(ten, 1200, int(1200 / W), 72, look='AgX - Medium High Contrast')
@@ -129,6 +137,27 @@ def mai():
     area((-3, -5, 5), (0, 0, 1), 3, 520, (1, .95, .85)); area((4, -3, 1), (0, 0, 1), 2, 200, (1, .8, .55)); area((2, 3, 4), (0, 0, 1), 1.5, 420, (1, .7, .35))
     camera((.6, -13, 1.2), (0, 0, 1), 70); vua_khung(1.45, .99); render('mai', 1450, 1000, 64, look='None', exposure=-.55, view='Standard')
 
+def bieu_tuong(tep_chu):
+    """Biểu tượng Xổ Số Vui: ba quả cầu số và tấm vé"""
+    reset(); world(.7, (.20, .05, .04), (.55, .36, .26), (1, .94, .86)); f = bpy.data.fonts.load(tep_chu)
+    vg = mat('vang', '#ffbe45', .16, 1); do = mat('do', '#c20f1b', .14, coat=1); tr = mat('trang', '#fdf8ee', .16, coat=1); muc = mat('muc', '#8a0a12', .3); kem = mat('kem', '#fff6e0', .4)
+    def cau(R, p, m, so, ms, rot):
+        sph(R, p, m); d = Vector((0, -12, 1.2)) - Vector(p); q = d.to_track_quat('Z', 'Y'); n = d.normalized()
+        A = math.radians(36); M = q.to_matrix()
+        def chom(u, v): t = A * u; a = v * 2 * pi * 1.004; return tuple(Vector(p) + M @ Vector((math.sin(t) * math.cos(a), math.sin(t) * math.sin(a), math.cos(t))) * R * 1.006)
+        manh(chom, kem, 24, 128, 0); tor(R * math.sin(A) * 1.01, R * .03, Vector(p) + n * (R * math.cos(A) * 1.01), vg, q.to_euler())
+        t = text(so, Vector(p) + n * (R * .985), R * 1.24, ms, (0, 0, 0), .05); t.data.font = f; t.data.bevel_depth = .008; t.rotation_euler = (q @ __import__('mathutils').Quaternion((0, 0, 1), rot)).to_euler()
+    # vé phía sau
+    P = []
+    W, H, k = 3.3, 1.95, .26
+    P += [(-W / 2, -H / 2), (W / 2, -H / 2)] + [(W / 2 - math.cos(a) * k, math.sin(a) * k) for a in np.linspace(-pi / 2, pi / 2, 15)] + [(W / 2, H / 2), (-W / 2, H / 2)] + [(-W / 2 + math.cos(a) * k, math.sin(a) * k) for a in np.linspace(pi / 2, -pi / 2, 15)]
+    ve = prism([(x, z) for x, z in P], .07, mat('giayvang', '#ffd064', .34, .80, coat=.4), .02); ve.location = (.12, .95, .78); ve.rotation_euler = (0, math.radians(-13), 0)
+    for i in range(9): c = cyl(.035, .10, (0, 0, 0), mat(f'lo{i}', '#7a3d08', .6), 0, (pi / 2, 0, 0), 24); c.parent = ve; c.location = (-.95, -.02, -.76 + i * .19)
+    sao = prism([(math.cos(math.radians(90 + 36 * i)) * (.42 if i % 2 == 0 else .175) + .18, math.sin(math.radians(90 + 36 * i)) * (.42 if i % 2 == 0 else .175) + .36) for i in range(10)], .06, do, .015); sao.parent = ve; sao.location = (0, -.045, 0)
+    cau(.84, (-.88, -.10, -.30), do, '6', muc, .10); cau(.84, (.88, -.05, -.26), tr, '8', muc, -.12); cau(.66, (.02, -1.15, -.98), vg, '9', muc, .0)
+    area((-4, -5, 5), (0, 0, 0), 2.6, 620, (1, .97, .92)); area((4, -5, 1), (0, 0, 0), 1.6, 170, (1, .86, .7), 3); area((3.5, 2.5, 3), (0, 0, 0), 1, 480, (1, .7, .35), 3); area((-3.5, 2.5, 2), (0, 0, 0), 1, 380, (1, .6, .3), 3)
+    camera((0, -12, 1.2), (0, 0, 0), 72); vua_khung(1., .985); render('bieutuong', 1024, 1024, 64)
+
 def lua(kieu):
     """Lụa cuộn làm nền vé"""
     c = MAU[kieu]; reset(); world(.5, tuple(x * 2 for x in c['nen']), (.25, .12, .09), (.9, .75, .62))
@@ -139,6 +168,6 @@ def lua(kieu):
     area((-5, 3.5, 3.5), (0, 0, 0), 2, 560, (1, .85, .7)); area((5, 3, 2.5), (1, 0, 0), 1.6, 330, (1, .62, .35)); area((0, -4, 4), (0, 0, 0), 3, 150, (1, .8, .7))
     camera((0, 0, 12), (0, 0, 0), 44); bpy.context.scene.camera.rotation_euler = (0, 0, 0); render(f'lua-{kieu}', 2400, 760, 48, False, exposure=-.35)
 
-VIEC = {'san-do': lambda: san('do'), 'san-xanh': lambda: san('xanh'), 'buc-do': lambda: buc('do', 'buc-do', .52, 2.75), 'buc-xanh': lambda: buc('xanh', 'buc-xanh', .52, 2.75), 'buc-cao-do': lambda: buc('do', 'buc-cao-do', .92, 1.85), 'buc-cao-xanh': lambda: buc('xanh', 'buc-cao-xanh', .92, 1.85), 'mai': mai, 'lua-do': lambda: lua('do'), 'lua-xanh': lambda: lua('xanh')}
+VIEC = {'san-do': lambda: san('do'), 'san-xanh': lambda: san('xanh'), 'buc-do': lambda: buc('do', 'buc-do', .52, 2.75), 'buc-xanh': lambda: buc('xanh', 'buc-xanh', .52, 2.75), 'buc-cao-do': lambda: buc('do', 'buc-cao-do', .92, 1.85), 'buc-cao-xanh': lambda: buc('xanh', 'buc-cao-xanh', .92, 1.85), 'mai': mai, 'san-hoi': lambda: san('hoi'), 'buc-hoi': lambda: buc('hoi', 'buc-hoi', .52, 2.75), 'buc-cao-hoi': lambda: buc('hoi', 'buc-cao-hoi', .92, 1.85), 'bieutuong': lambda: bieu_tuong(os.environ['CHU']), 'lua-do': lambda: lua('do'), 'lua-xanh': lambda: lua('xanh')}
 if __name__ == '__main__':
     for t in (sys.argv[1:] or VIEC): VIEC[t]()

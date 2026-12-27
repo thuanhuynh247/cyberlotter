@@ -1,7 +1,9 @@
 // Dựng tấm vé bằng SVG. Phần giống nhau ở mọi vé nằm trong một khuôn (<symbol>),
 // mỗi vé chỉ thêm con số, nhờ vậy in vài nghìn vé vẫn nhẹ.
 import { tien } from './core.js';
-import { canhHoa, hoa, nu, denSao, nang } from './art.js';
+import * as A from './art.js';
+
+const { canhHoa, hoa, nu, denSao, nang } = A;
 
 const f = (n) => +n.toFixed(2);
 export const thoat = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -29,10 +31,10 @@ const VE_ANH = { can: 'trai', muc: '#FFF1CF', tieuDe: 'url(#g-vang)', so: '#A30D
 
 // chua: phần hình chiếm ở bên phải / bên trái thân vé (đơn vị vé, cao = 100)
 export const MAU = {
-  nhungdo: { ...VE_ANH, ten: 'Lụa đỏ', nen: lua('lua-do', '#6E0711'), cuong: { nen: '#FFF9EC', muc: '#5C0810' } },
-  xanhdem: { ...VE_ANH, ten: 'Lụa xanh', nen: lua('lua-xanh', '#0A2166'), cuong: { nen: '#F6F9FF', muc: '#0B1F57' } },
+  nhungdo: { ...VE_ANH, ten: 'Lụa đỏ', nhom: 'congty tet', nen: lua('lua-do', '#6E0711'), cuong: { nen: '#FFF9EC', muc: '#5C0810' } },
+  xanhdem: { ...VE_ANH, ten: 'Lụa xanh', nhom: 'congty', nen: lua('lua-xanh', '#0A2166'), cuong: { nen: '#F6F9FF', muc: '#0B1F57' } },
   anhcongty: {
-    ...VE_ANH, ten: 'Ảnh công ty', cuong: { nen: '#FFFDF8', muc: '#2A1210' }, rieng: true,
+    ...VE_ANH, ten: 'Ảnh của bạn', nhom: 'congty truong lehoi', cuong: { nen: '#FFFDF8', muc: '#2A1210' }, rieng: true,
     nen: (w, ve) => {
       if (!ve?.anhNen) return `${lua('lua-do', '#6E0711')(w)}<rect width="${w}" height="100" fill="#000" opacity=".35"/>`;
       const iw = Math.max(+w, 100 * ve.anhTiLe), ih = iw / ve.anhTiLe, t = ve.toi / 100;
@@ -43,19 +45,19 @@ export const MAU = {
     },
   },
   codien: {
-    ten: 'Cổ điển 2008', can: 'giua', muc: '#000', tieuDe: '#000', so: DO_SO,
+    ten: 'Cổ điển 2008', nhom: 'truong tet', can: 'giua', muc: '#000', tieuDe: '#000', so: DO_SO,
     chuTo: ['Tinos', 700], chuNho: ['Tinos', 700], chuThuong: ['Tinos', 400], vietHoa: true, coTieuDe: 27, chua: [8, 73], duoi: [12, 14],
     nen: (w) => `<rect width="${w}" height="100" fill="#fff"/>`, khung: 'ba', nenCuong: true,
     hinh: (w) => canhHoa(w - 5, { loai: 'mai', canh: '#fff', net: '#000', nhi: '#000', go: '#fff', gan: '#000', day: 0.42 }, 0.82),
   },
   maivang: {
-    ten: 'Mai vàng', can: 'trai', muc: '#3B1B05', tieuDe: '#C3150F', so: '#C3150F',
+    ten: 'Mai vàng', nhom: 'truong tet', can: 'trai', muc: '#3B1B05', tieuDe: '#C3150F', so: '#C3150F',
     chuTo: ['Alfa Slab One', 400], chuNho: ['Lexend', 500], vietHoa: false, coTieuDe: 24, chua: [9, 91], duoi: [9, 9], nenCuong: true,
     nen: (w) => `<rect width="${w}" height="100" fill="#FFF6D6"/><rect width="${w}" height="3.4" fill="#C3150F"/><rect y="96.6" width="${w}" height="3.4" fill="#C3150F"/>`, khung: '',
     hinh: (w) => canhHoa(w, { loai: 'mai', canh: '#FFC814', net: '#8A4B00', nhi: '#B3240C', go: '#7A4A22', dai: '#6E8F2B', day: 0.4 }, 1.06),
   },
   daohong: {
-    ten: 'Đào hồng', can: 'giua', muc: '#4A1027', tieuDe: '#B0124A', so: '#B0124A',
+    ten: 'Đào hồng', nhom: 'truong tet', can: 'giua', muc: '#4A1027', tieuDe: '#B0124A', so: '#B0124A',
     chuTo: ['Yeseva One', 400], chuNho: ['Lexend', 500], vietHoa: false, coTieuDe: 27, chua: [55, 46], duoi: [10, 52], nenCuong: true,
     nen: (w) => `<rect width="${w}" height="100" fill="#FFF1F4"/>`, khung: 'mot',
     hinh: (w) => {
@@ -65,17 +67,49 @@ export const MAU = {
     },
   },
   trungthu: {
-    ten: 'Đèn ông sao', can: 'trai', muc: '#12245E', tieuDe: '#D42A12', so: '#D42A12',
+    ten: 'Đèn ông sao', nhom: 'truong lehoi', can: 'trai', muc: '#12245E', tieuDe: '#D42A12', so: '#D42A12',
     chuTo: ['Baloo 2', 800], chuNho: ['Baloo 2', 500], vietHoa: false, coTieuDe: 30, chua: [92, 8], duoi: [92, 8],
     nen: (w) => `<rect width="${w}" height="100" fill="#fff"/><path d="M0 0H84Q70 50 84 100H0Z" fill="#12245E"/>`, khung: '',
     hinh: () => [[9, 12, 0.9], [72, 10, 0.7], [66, 88, 1], [8, 84, 0.8], [74, 72, 0.6]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#FFD23C"/>`).join('')
       + '<path d="M37 0V18" stroke="#FFD23C" stroke-width=".9"/>' + denSao(37, 49, 27, { do: '#E8371B', doNhat: '#FF7A45', vang: '#FFD23C', xanh: '#35B6A0', net: '#FFD23C', nen: '#1E3A8F' }),
   },
   gayquy: {
-    ten: 'Gây quỹ', can: 'trai', muc: '#123F2C', tieuDe: '#0A6B42', so: '#C2410C',
+    ten: 'Gây quỹ', nhom: 'truong lehoi', can: 'trai', muc: '#123F2C', tieuDe: '#0A6B42', so: '#C2410C',
     chuTo: ['Lexend', 700], chuNho: ['Lexend', 500], vietHoa: false, coTieuDe: 23, chua: [9, 92], duoi: [9, 92], nenCuong: true,
     nen: (w) => `<rect width="${w}" height="100" fill="#fff"/><rect width="${w}" height="3.4" fill="#0A6B42"/>`, khung: '',
     hinh: (w) => nang(w, { mat: '#FFB21A', tia: '#FFC94F', tia2: '#FFE09A', la: '#0A6B42' }),
+  },
+  oly: {
+    ten: 'Vở ô ly', nhom: 'truong', can: 'trai', muc: '#2B2A8C', tieuDe: '#C2263A', so: '#C2263A', chuTo: ['Mali', 600], chuNho: ['Mali', 600], chuThuong: ['Mali', 600], vietHoa: false, coTieuDe: 25, chua: [22, 102], duoi: [22, 9], nenCuong: true,
+    nen: (w) => A.oLy(w), khung: '', hinh: (w) => `<path d="M16 0V100" stroke="#E0556A" stroke-width=".8"/>${A.butChi(w)}`,
+  },
+  bangxanh: {
+    ten: 'Bảng xanh', nhom: 'truong', can: 'trai', muc: '#F7F5E8', tieuDe: '#FFE27A', so: '#A30D18', chuTo: ['Mali', 600], chuNho: ['Mali', 600], chuThuong: ['Mali', 600], vietHoa: false, coTieuDe: 25, chua: [13, 100], duoi: [13, 12], cuong: { nen: '#FBFAF2', muc: '#1E4A39' }, nhanSo: true, mucNhan: '#1E4A39',
+    nen: (w) => A.bangDen(w), khung: '', hinh: (w) => A.hinhPhan(w),
+  },
+  phuong: {
+    ten: 'Phượng đỏ', nhom: 'truong', can: 'trai', muc: '#3A2412', tieuDe: '#CC1810', so: '#CC1810', chuTo: ['Yeseva One', 400], chuNho: ['Lexend', 500], vietHoa: false, coTieuDe: 27, chua: [10, 88], duoi: [10, 10], nenCuong: true,
+    nen: (w) => `<rect width="${w}" height="100" fill="#FFFCF2"/><rect y="97" width="${w}" height="3" fill="#CC1810"/>`, khung: '', hinh: (w) => A.phuongVi(w),
+  },
+  canhdieu: {
+    ten: 'Cánh diều', nhom: 'truong', can: 'trai', muc: '#0B3F77', tieuDe: '#E0401F', so: '#E0401F', chuTo: ['Baloo 2', 800], chuNho: ['Baloo 2', 500], chuThuong: ['Baloo 2', 500], vietHoa: false, coTieuDe: 30, chua: [10, 92], duoi: [10, 74], nenCuong: true,
+    nen: (w) => A.troiDieu(w), khung: '', hinh: (w) => A.canhDieu(w),
+  },
+  loto: {
+    ten: 'Lô tô', nhom: 'truong lehoi', can: 'trai', muc: '#1D3E8F', tieuDe: '#D6256B', so: '#D6256B', chuTo: ['Bungee', 400], chuNho: ['Baloo 2', 500], chuThuong: ['Baloo 2', 500], vietHoa: false, len: 1.12, coTieuDe: 21, chua: [10, 106], duoi: [10, 10], nenCuong: true,
+    nen: (w) => `<rect width="${w}" height="100" fill="#FFF6C9"/><rect width="${w}" height="4" fill="#1D3E8F"/><rect y="96" width="${w}" height="4" fill="#1D3E8F"/>`, khung: '', hinh: (w) => A.theLoTo(w),
+  },
+  banhchung: {
+    ten: 'Bánh chưng', nhom: 'truong tet', can: 'trai', muc: '#24481A', tieuDe: '#C3150F', so: '#C3150F', chuTo: ['Yeseva One', 400], chuNho: ['Lexend', 500], vietHoa: false, coTieuDe: 27, chua: [11, 106], duoi: [11, 12], nenCuong: true,
+    nen: (w) => `<rect width="${w}" height="100" fill="#F6F9E9"/>`, khung: 'mot', hinh: (w) => A.banhChung(w),
+  },
+  hoicho: {
+    ten: 'Hội chợ', nhom: 'truong lehoi', can: 'trai', muc: '#3A2412', tieuDe: '#E8371B', so: '#0C7F84', chuTo: ['Lobster', 400], chuNho: ['Baloo 2', 500], chuThuong: ['Baloo 2', 500], vietHoa: false, coTieuDe: 29, chua: [10, 106], duoi: [10, 10], nenCuong: true, trenThem: 17,
+    nen: (w) => `<rect width="${w}" height="100" fill="#FFFDF7"/>${A.dayCo(+w)}`, khung: '', hinh: (w) => A.leuXiec(w),
+  },
+  noel: {
+    ten: 'Giáng sinh', nhom: 'truong lehoi congty', can: 'trai', muc: '#174D33', tieuDe: '#B8131D', so: '#B8131D', chuTo: ['Lobster', 400], chuNho: ['Lexend', 500], vietHoa: false, coTieuDe: 28, chua: [10, 106], duoi: [10, 10], nenCuong: true, trenThem: 17,
+    nen: (w) => `<rect width="${w}" height="100" fill="#FCFEFD"/>${A.thong(+w)}`, khung: '', hinh: (w) => A.noel(w),
   },
 };
 
@@ -134,7 +168,7 @@ export function dungVe(ve, tiLe, hinhGiai = [], do_ = doChu) {
   const anChu = m.rieng && ve.anChu && ve.anhNen;
   const vung = () => than - trai - phai;
   if (ve.logo && !anChu && !m.anh) {
-    s += `<image href="${ve.logo}" x="${trai}" y="${le + 7}" width="22" height="22" preserveAspectRatio="xMidYMid meet"/>`;
+    s += `<image href="${ve.logo}" x="${trai}" y="${le + 7 + (m.trenThem || 0)}" width="22" height="22" preserveAspectRatio="xMidYMid meet"/>`;
   }
   const lui = ve.logo && !anChu && !m.anh ? 26 : 0, canhLogo = ve.logo && m.anh ? 24 : 0; // mẫu có ảnh: logo đứng cạnh tên đơn vị, nhường chỗ cho tiêu đề
   const giua = m.can === 'giua', xChu = (l = 0) => (giua ? trai + l + (vung() - l) / 2 : trai + l), neo = giua ? 'middle' : 'start';
@@ -148,10 +182,10 @@ export function dungVe(ve, tiLe, hinhGiai = [], do_ = doChu) {
   if (ve.ghiChu.trim()) khoi.push({ ...vua(ve.ghiChu.trim().replace(/\s+/g, ' '), thuong, 6.2, vung() - lui, true, do_), phong: thuong, mau: m.muc, sau: 0, l: lui });
   }
   // chữ hoa có dấu (Ổ, Ế) cao hơn chữ thường nên cần chừa phía trên nhiều hơn
-  const LEN = m.vietHoa ? 0.94 : 0.93, XUONG = m.vietHoa ? 0.13 : 0.23;
-  const caoDong = (k) => k.co * (LEN + XUONG);
+  const LEN = m.len && 0.93 || (m.vietHoa ? 0.94 : 0.93), XUONG = m.vietHoa ? 0.13 : 0.23;
+  const caoDong = (k) => k.co * ((k.to && m.len || LEN) + XUONG);
   const caoKhoi = () => khoi.reduce((t, k, i) => t + caoDong(k) * k.dong.length + (i < khoi.length - 1 ? k.sau : 0), 0);
-  const tren = le + 4, duoi = 79, cho = duoi - tren;
+  const tren = le + 4 + (m.trenThem || 0), duoi = 79, cho = duoi - tren;
   let h = caoKhoi();
   if (h > cho) { const r = cho / h; khoi.forEach((k) => { k.co *= r; k.sau *= r; }); h = caoKhoi(); }
   let y = tren + (cho - h) / 2;
@@ -166,10 +200,9 @@ export function dungVe(ve, tiLe, hinhGiai = [], do_ = doChu) {
   const yDuoi = 91;
   const nhanGia = ve.donGia > 0 ? `Giá vé ${gia}` : gia;
   const [dTrai, dPhai] = m.duoi, wGia = do_(nhanGia, m.chuNho, 7.6);
-  if (m.bong) s += chu(dTrai + 0.25, yDuoi + 0.4, nhanGia, m.chuNho, 7.6, '#1C0204', 'start', ' opacity=".7"');
-  s += chu(dTrai, yDuoi, nhanGia, m.chuNho, 7.6, m.muc);
   s += '</g>';
-  viTri.push({ x: xe + than - dPhai - (m.nhanSo ? 5 : 0), y: yDuoi, co: 13, neo: 'end', max: than - dTrai - dPhai - wGia - 7, nhan: m.nhanSo });
+  viTri.push({ x: xe + than - dPhai - (m.nhanSo ? 5 : 0), y: yDuoi, co: 13, neo: 'end', max: than - dTrai - dPhai - Math.min(wGia, 60) - 7, nhan: m.nhanSo });
+  const dongKe = []; // chỗ điền sẵn họ tên, bộ phận trên cuống
 
   // ---- cuống vé ----
   if (ve.cuong) {
@@ -177,16 +210,17 @@ export function dungVe(ve, tiLe, hinhGiai = [], do_ = doChu) {
     if (m.cuong) s += `<rect width="${xe}" height="100" fill="${m.cuong.nen}"/>`; else if (m.nenCuong) s += m.nen(xe);
     const dau = vua(ve.donVi.trim() || 'Cuống vé', thuong, 4.8, w, true, do_);
     if (ve.dongTen) {
-      const y0 = m.khung ? 15 : 13;
+      const hep = !!m.trenThem, y0 = m.khung ? 15 : hep ? 27 : 13; // mẫu có dây cờ phía trên thì xếp sít lại
       s += chu(gx, y0, m.vietHoa ? 'CUỐNG VÉ' : 'Cuống vé', m.chuNho, 7.4, mc, 'middle');
-      viTri.push({ x: gx, y: y0 + 19, co: 15, neo: 'middle', max: w });
-      s += chu(gx, y0 + 29, gia, m.chuNho, 7, mc, 'middle');
+      viTri.push({ x: gx, y: y0 + (hep ? 16 : 19), co: hep ? 13 : 15, neo: 'middle', max: w });
+      s += chu(gx, y0 + (hep ? 25 : 29), gia, m.chuNho, 7, mc, 'middle');
       const xl = gx - w / 2, xr = gx + w / 2;
-      ['Họ tên', /trường|mầm non|lớp|học sinh|sinh viên/i.test(ve.donVi) || !ve.donVi.trim() ? 'Lớp, ĐT' : 'Bộ phận, ĐT'].forEach((t, i) => {
-        const yy = y0 + 45 + i * 15, wt = do_(t, thuong, 5.6);
+      ['Họ tên', { truong: 'Lớp, ĐT', congty: 'Bộ phận, ĐT', hoi: 'Địa chỉ, ĐT' }[ve.loai] || (/trường|mầm non|lớp|học sinh|sinh viên/i.test(ve.donVi) || !ve.donVi.trim() ? 'Lớp, ĐT' : 'Bộ phận, ĐT')].forEach((t, i) => {
+        const yy = y0 + (hep ? 39 : 45) + i * (hep ? 13 : 15), wt = do_(t, thuong, 5.6);
+        dongKe.push({ x: xl + wt + 3, y: yy, w: xr - xl - wt - 3 });
         s += chu(xl, yy, t, thuong, 5.6, mc) + `<path d="M${f(xl + wt + 2)} ${yy + 0.4}H${f(xr)}" stroke="${mc}" stroke-width=".5" stroke-dasharray=".5 1.4" stroke-linecap="round"/>`;
       });
-      if (ve.donVi.trim()) { const cc = Math.min(4.6, dau.co); dau.dong.forEach((d, i) => { s += chu(gx, y0 + 70 + i * cc * 1.2 - (dau.dong.length - 1) * 1.5, d, thuong, cc, mc, 'middle'); }); }
+      if (ve.donVi.trim()) { const cc = Math.min(4.6, dau.co); dau.dong.forEach((d, i) => { s += chu(gx, y0 + (hep ? 63 : 70) + i * cc * 1.2 - (dau.dong.length - 1) * 1.5, d, thuong, cc, mc, 'middle'); }); }
     } else {
       s += chu(gx, 30, m.vietHoa ? 'CUỐNG VÉ' : 'Cuống vé', m.chuNho, 9, mc, 'middle');
       viTri.push({ x: gx, y: 54, co: 17, neo: 'middle', max: w });
@@ -203,24 +237,34 @@ export function dungVe(ve, tiLe, hinhGiai = [], do_ = doChu) {
   else s += `<rect x=".2" y=".2" width="${f(rong - 0.4)}" height="99.6" fill="none" stroke="${m.muc}" stroke-width=".35"/>`;
 
   const chuSo = m.chuTo;
-  const so = (t) => viTri.map((v0) => {
+  const vuaChu = (x, y, t, p, co, w, mau) => chu(x, y, t, p, Math.min(co, (co * w) / Math.max(1, do_(t, p, co))), mau);
+  // p: người giữ vé (nếu có danh sách) {ten, bp}
+  const so = (t, p) => {
+    const v = viTri[0], c0 = v.co * Math.min(1, v.max / (do_(t, chuSo, v.co) + v.co * 0.3 + do_('Số', m.chuNho, v.co * 0.8))), wSo = (do_(t, chuSo, c0) + do_('Số', m.chuNho, c0 * 0.8) + c0 * (m.nhanSo ? 1.2 : 0.4));
+    const nhan = p?.ten ? [p.ten, p.bp].filter(Boolean).join(', ') : nhanGia, wMax = than - dTrai - dPhai - wSo - 9;
+    let o = m.bong ? vuaChu(xe + dTrai + 0.25, yDuoi + 0.4, nhan, m.chuNho, 7.6, wMax, '#1C0204').replace('<text ', '<text opacity=".7" ') : '';
+    o += vuaChu(xe + dTrai, yDuoi, nhan, m.chuNho, 7.6, wMax, m.muc);
+    if (p?.ten) dongKe.forEach((d, i) => { const c = i ? p.bp : p.ten; if (c) o += vuaChu(d.x, d.y - 0.5, c, m.chuNho, 5.8, d.w, mc); });
+    return o + soVe(t);
+  };
+  const soVe = (t) => viTri.map((v0) => {
     // số dài thì co lại cho vừa ô
     const can = do_(t, chuSo, v0.co) + v0.co * 0.3 + do_('Số', m.chuNho, v0.co * 0.8), v = { ...v0, co: v0.co * Math.min(1, v0.max / can) };
     const tw = do_(t, chuSo, v.co), nhan = 'Số', nw = do_(nhan, m.chuNho, v.co * 0.8), k = v.co * 0.3;
     const x0 = v.neo === 'end' ? v.x - tw - k - nw : v.x - (tw + k + nw) / 2;
-    if (v.nhan) { const l = v.co * 0.42, xn = x0 - l; return `<rect x="${f(xn)}" y="${f(v.y - v.co * 0.98)}" width="${f(tw + k + nw + 2 * l)}" height="${f(v.co * 1.28)}" rx="1.6" fill="#FFFBF0" stroke="url(#g-vien)" stroke-width=".7"/>${chu(x0, v.y - 0.3, nhan, m.chuNho, v.co * 0.8, '#5C0810')}${chu(x0 + nw + k, v.y - 0.3, t, chuSo, v.co, m.so)}`; }
+    if (v.nhan) { const l = v.co * 0.42, xn = x0 - l; return `<rect x="${f(xn)}" y="${f(v.y - v.co * 0.98)}" width="${f(tw + k + nw + 2 * l)}" height="${f(v.co * 1.28)}" rx="1.6" fill="#FFFBF0" stroke="${m.anh ? 'url(#g-vien)' : m.so}" stroke-width=".7"/>${chu(x0, v.y - 0.3, nhan, m.chuNho, v.co * 0.8, m.mucNhan || '#5C0810')}${chu(x0 + nw + k, v.y - 0.3, t, chuSo, v.co, m.so)}`; }
     return chu(x0, v.y, nhan, m.chuNho, v.co * 0.8, v.neo === 'middle' ? mc : m.muc) + chu(x0 + nw + k, v.y, t, chuSo, v.co, m.so);
   }).join('');
   return { rong, khuon: s, so };
 }
 
-export const PHONG_CAN = ['700 20px Tinos', '400 20px Tinos', '400 20px "Alfa Slab One"', '400 20px "Yeseva One"', '500 20px "Baloo 2"', '800 20px "Baloo 2"', '400 20px Lexend', '500 20px Lexend', '600 20px Lexend', '700 20px Lexend'];
+export const PHONG_CAN = ['600 20px Mali', '400 20px Lobster', '400 20px Bungee', '700 20px Tinos', '400 20px Tinos', '400 20px "Alfa Slab One"', '400 20px "Yeseva One"', '500 20px "Baloo 2"', '800 20px "Baloo 2"', '400 20px Lexend', '500 20px Lexend', '600 20px Lexend', '700 20px Lexend'];
 export const napPhong = () => Promise.all(PHONG_CAN.map((p) => document.fonts.load(p, 'Số vé ĐẶNG ửữợ 0123')));
 
 let dem = 0;
 // Một vé hoàn chỉnh, đứng riêng (dùng cho xem trước)
-export function veSvg(ve, tiLe, chuoiSo, hinhGiai = []) {
+export function veSvg(ve, tiLe, chuoiSo, hinhGiai = [], nguoi = null) {
   const { rong, khuon, so } = dungVe(ve, tiLe, hinhGiai);
   const id = `than${++dem}`;
-  return `<svg viewBox="0 0 ${f(rong)} 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vé số ${thoat(chuoiSo)}">${khuon.replaceAll('"than"', `"${id}"`).replaceAll('#than)', `#${id})`)}${so(chuoiSo)}</svg>`;
+  return `<svg viewBox="0 0 ${f(rong)} 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vé số ${thoat(chuoiSo)}">${khuon.replaceAll('"than"', `"${id}"`).replaceAll('#than)', `#${id})`)}${so(chuoiSo, nguoi)}</svg>`;
 }

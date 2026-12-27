@@ -13,6 +13,7 @@ export const SO_LON_NHAT = 999999;
 export function boVeMoi(d = new Date()) {
   const nam = namTet(d);
   return {
+    loai: '',         // truong, congty, hoi: đổi vài chữ cho hợp đơn vị
     donVi: '',
     noiDung: 'Xổ số vui xuân',
     dongPhu: `${canChi(nam)} ${nam}`,
@@ -42,8 +43,8 @@ export const giaiMacDinh = () => [
   { id: 'nhat', ten: 'Giải Nhất', soLuong: 1, hienVat: '', anh: '', nguon: '' },
 ];
 
-export const sanKhauMoi = () => ({ nen: 'do', anhNen: '', toi: 10, bay: true, tieuDe: true });
-export const trangThaiMoi = (d) => ({ phienBan: 3, ve: boVeMoi(d), giai: giaiMacDinh(), chuaBan: '', ketQua: [], san: sanKhauMoi() });
+export const sanKhauMoi = () => ({ nen: 'do', anhNen: '', toi: 10, bay: true, tieuDe: true, ghiCong: true });
+export const trangThaiMoi = (d) => ({ phienBan: 4, ve: boVeMoi(d), giai: giaiMacDinh(), chuaBan: '', ketQua: [], san: sanKhauMoi(), nguoi: [], chiCoTen: false, inTen: true });
 
 // Tham chiếu ảnh: 'san:xemay' là hình có sẵn, 'anh:<sha>.png' là ảnh người dùng đưa vào
 export const MAU_ANH = /^anh:[a-f0-9]{32}\.(png|jpg|webp)$/;
@@ -63,6 +64,7 @@ export function lamSach(tho, d) {
   if (!tho || typeof tho !== 'object' || !tho.ve || typeof tho.ve !== 'object') return goc;
   const v = tho.ve, m = goc.ve;
   const ve = {
+    loai: ['truong', 'congty', 'hoi'].includes(v.loai) ? v.loai : '',
     donVi: chuoi(v.donVi, 120), noiDung: chuoi(v.noiDung, 80), dongPhu: chuoi(v.dongPhu, 80), ghiChu: chuoi(v.ghiChu, 160),
     donGia: soNguyen(v.donGia, 0, 100000000, m.donGia),
     tuSo: soNguyen(v.tuSo, 0, SO_LON_NHAT, m.tuSo),
@@ -77,12 +79,13 @@ export function lamSach(tho, d) {
     id: chuoi(g?.id, 40).replace(/[^\w-]/g, '') || `g${i}`, ten: chuoi(g?.ten, 60), soLuong: soNguyen(g?.soLuong, 1, 500, 1), hienVat: chuoi(g?.hienVat, 100), anh: refAnh(g?.anh), nguon: chuoi(g?.nguon, 160),
   }));
   const s = tho.san && typeof tho.san === 'object' ? tho.san : {};
-  const san = { nen: ['do', 'xanh', 'anh'].includes(s.nen) ? s.nen : 'do', anhNen: refRieng(s.anhNen), toi: thuc(s.toi, 0, 90, 10), bay: s.bay !== false, tieuDe: s.tieuDe !== false };
+  const san = { nen: ['do', 'xanh', 'hoi', 'anh'].includes(s.nen) ? s.nen : 'do', anhNen: refRieng(s.anhNen), toi: thuc(s.toi, 0, 90, 10), bay: s.bay !== false, tieuDe: s.tieuDe !== false, ghiCong: s.ghiCong !== false };
   if (san.nen === 'anh' && !san.anhNen) san.nen = 'do';
   const ketQua = (Array.isArray(tho.ketQua) ? tho.ketQua : []).filter((k) => Number.isInteger(k?.so)).slice(0, SO_VE_TOI_DA).map((k) => ({
-    giaiId: chuoi(k.giaiId, 40).replace(/[^\w-]/g, ''), ten: chuoi(k.ten, 60), so: k.so, luc: chuoi(k.luc, 40), vang: k.vang === true,
+    giaiId: chuoi(k.giaiId, 40).replace(/[^\w-]/g, ''), ten: chuoi(k.ten, 170), so: k.so, luc: chuoi(k.luc, 40), vang: k.vang === true,
   }));
-  return { phienBan: 3, ve, giai: giai.length ? giai : goc.giai, chuaBan: chuoi(tho.chuaBan, 20000), ketQua, san };
+  const co = new Set(), nguoi = (Array.isArray(tho.nguoi) ? tho.nguoi : []).slice(0, SO_VE_TOI_DA).filter((x) => Array.isArray(x) && Number.isInteger(x[0]) && x[0] >= 0 && x[0] <= SO_LON_NHAT && !co.has(x[0]) && co.add(x[0])).map((x) => [x[0], chuoi(x[1], 80), chuoi(x[2], 80)]);
+  return { phienBan: 4, ve, giai: giai.length ? giai : goc.giai, chuaBan: chuoi(tho.chuaBan, 20000), ketQua, san, nguoi, chiCoTen: tho.chiCoTen === true, inTen: tho.inTen !== false };
 }
 
 export const tien = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -144,8 +147,9 @@ export const giaiKeTiep = (tt) => tt.giai.find((g) => daTrung(tt, g.id) < g.soLu
 export function veConLai(tt) {
   const { so: chua } = docDaySo(tt.chuaBan, tt.ve);
   const roi = new Set(tt.ketQua.map((k) => k.so));
+  const co = tt.chiCoTen && tt.nguoi?.length ? new Set(tt.nguoi.filter((x) => x[1]).map((x) => x[0])) : null;
   const out = [];
-  for (let n = tt.ve.tuSo; n <= soCuoi(tt.ve); n++) if (!chua.has(n) && !roi.has(n)) out.push(n);
+  for (let n = tt.ve.tuSo; n <= soCuoi(tt.ve); n++) if (!chua.has(n) && !roi.has(n) && (!co || co.has(n))) out.push(n);
   return out;
 }
 
@@ -166,4 +170,55 @@ export function thongKe(tt) {
   const { so, loi } = docDaySo(tt.chuaBan, tt.ve);
   const ban = tt.ve.soLuong - so.size;
   return { phatHanh: tt.ve.soLuong, chuaBan: so.size, ban, thu: ban * tt.ve.donGia, loi };
+}
+
+// ---- Người giữ vé ----
+export const nguoiCua = (tt, so) => { const x = tt.nguoi.find((k) => k[0] === so); return x && x[1] ? { ten: x[1], bp: x[2] } : null; };
+export const banDoNguoi = (tt) => new Map(tt.nguoi.filter((x) => x[1]).map((x) => [x[0], { ten: x[1], bp: x[2] }]));
+export const tenDu = (p) => (p ? [p.ten, p.bp].filter(Boolean).join(', ') : '');
+export const tongSuat = (tt) => tt.giai.reduce((t, g) => t + g.soLuong, 0);
+export const daQuay = (tt) => tt.ketQua.filter((k) => !k.vang).length;
+
+const boDau = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().trim();
+/**
+ * Đọc danh sách dán từ Excel, Google Sheets hoặc gõ tay. Nhận có hoặc không có dòng tiêu đề,
+ * cột số vé, cột STT, họ và tên tách hai cột.
+ * @returns {{so:number|null, ten:string, bp:string}[]}
+ */
+export function docNguoi(text) {
+  let hang = String(text || '').replace(/\r/g, '').split('\n').map((d) => d.trim() && (d.includes('\t') ? d.split('\t') : d.includes(';') ? d.split(';') : d.split(',')).map((x) => x.replace(/^"|"$/g, '').replace(/\s+/g, ' ').trim())).filter(Boolean);
+  if (!hang.length) return [];
+  const n = Math.max(...hang.map((h) => h.length));
+  const dau = hang[0].map(boDau), laTieuDe = dau.some((x) => /^(stt|tt|ho|ten|ho (va )?ten|ho dem|ho ten.*|so (ve|phieu).*|ma (so|nv|hs|sv).*|bo phan|phong.*|lop|to|don vi|ghi chu)$/.test(x)) && !hang[0].some((x) => /^\d{2,}$/.test(x));
+  const cot = { so: -1, stt: -1, ten: [], bp: -1 };
+  if (laTieuDe) {
+    dau.forEach((x, i) => {
+      if (/^(so (ve|phieu)|ma so (ve|phieu))/.test(x)) cot.so = i; else if (/^(stt|tt)$/.test(x)) cot.stt = i;
+      else if (/^(ho|ho dem|ho va ten dem|ten|ho (va )?ten.*|nguoi.*)$/.test(x)) cot.ten.push(i); else if (cot.bp < 0 && /bo phan|phong|lop|^to$|don vi|chuc|xuong|chuyen/.test(x)) cot.bp = i;
+    });
+    hang = hang.slice(1);
+  }
+  const COT = [...Array(n).keys()], laSo = (i) => hang.length && hang.every((h) => /^\d{1,6}$/.test(h[i] || ''));
+  if (cot.so < 0 && cot.stt < 0) { const i = COT.find((c) => laSo(c)); if (i !== undefined) { const lien = hang.every((h, k) => +h[i] === k + 1); if (lien) cot.stt = i; else cot.so = i; } }
+  const con = COT.filter((i) => i !== cot.so && i !== cot.stt);
+  if (!cot.ten.length) { const i = con.filter((c) => c !== cot.bp).find((c) => hang.some((h) => /\p{L}/u.test(h[c] || ''))); if (i !== undefined) cot.ten = [i]; }
+  if (cot.bp < 0) cot.bp = con.find((i) => !cot.ten.includes(i) && hang.some((h) => /\p{L}|\d/u.test(h[i] || ''))) ?? -1;
+  return hang.map((h) => ({ so: cot.so >= 0 && /^\d{1,6}$/.test(h[cot.so] || '') ? +h[cot.so] : null, ten: cot.ten.map((i) => h[i] || '').filter(Boolean).join(' ').slice(0, 80), bp: cot.bp >= 0 ? (h[cot.bp] || '').slice(0, 80) : '' })).filter((x) => x.ten).slice(0, SO_VE_TOI_DA);
+}
+/** Gắn danh sách vào bộ vé. Có cột số vé thì theo cột đó, không thì đánh liên tiếp từ số đầu. Trả về lỗi dạng chữ nếu có. */
+export function ganNguoi(tt, ds) {
+  if (!ds.length) return 'Chưa đọc được tên nào.';
+  const coSo = ds.some((x) => x.so !== null);
+  if (coSo) {
+    if (ds.some((x) => x.so === null)) return 'Cột số vé có dòng bị trống. Điền đủ rồi dán lại.';
+    const so = ds.map((x) => x.so), trung = so.find((x, i) => so.indexOf(x) !== i);
+    if (trung !== undefined) return `Số vé ${trung} bị lặp trong danh sách.`;
+    const nho = Math.min(...so), lon = Math.max(...so), dau = Math.min(nho, tt.ve.tuSo), cuoi = Math.max(lon, soCuoi(tt.ve));
+    if (nho < tt.ve.tuSo || lon > soCuoi(tt.ve)) { if (lon - nho + 1 > SO_VE_TOI_DA) return `Số vé trải từ ${nho} đến ${lon}, quá ${SO_VE_TOI_DA} vé.`; if (cuoi - dau + 1 <= SO_VE_TOI_DA && nho >= tt.ve.tuSo) tt.ve.soLuong = cuoi - tt.ve.tuSo + 1; else { tt.ve.tuSo = nho; tt.ve.soLuong = lon - nho + 1; } }
+    tt.nguoi = ds.map((x) => [x.so, x.ten, x.bp]).sort((a, b) => a[0] - b[0]);
+  } else {
+    tt.ve.soLuong = ds.length; // mỗi người một vé
+    tt.nguoi = ds.map((x, i) => [tt.ve.tuSo + i, x.ten, x.bp]);
+  }
+  return '';
 }

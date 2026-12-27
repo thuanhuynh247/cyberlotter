@@ -1,13 +1,14 @@
 import * as C from './core.js';
 import { MAU, veSvg, napPhong, thoat, urlAnh } from './ticket.js';
-import { hoa } from './art.js';
 import { HINH, doanHinh, tuKhoa, docDanhSach, xepThuTuQuay } from './giai.js';
 import { anhGiai, anhNen, anhTuDan, anhTuTha } from './anh.js';
 import { taoHieuUng } from './hieuung.js';
+import { DIP, taoTuDip, LOAI } from './dip.js';
 
 const $ = (id) => document.getElementById(id);
 const may = window.may;
 let tt = C.trangThaiMoi();
+let ma = '';             // mã chương trình đang mở, rỗng khi chưa mở cái nào
 let viTri = 0;          // vé đang xem, tính từ 0
 let dangQuay = false;
 let giaiChon = null;    // giải người dùng tự chọn quay trước
@@ -16,7 +17,7 @@ let vuaXong = null;     // lượt vừa ra số: giữ trên sân khấu tới 
 
 // ---------- lưu tự động ----------
 let hen;
-const luuNgay = () => { clearTimeout(hen); return may.ghi(tt).catch(() => bao('Không ghi được dữ liệu xuống máy. Bấm Lưu để cất bộ vé ra nơi khác.')); };
+const luuNgay = () => { clearTimeout(hen); hen = 0; if (!ma) return Promise.resolve(); return may.ghi(ma, tt).catch(() => bao('Không ghi được dữ liệu xuống máy. Bấm “Lưu ra tệp” để cất chương trình ra nơi khác.')); };
 const luu = () => { clearTimeout(hen); hen = setTimeout(luuNgay, 400); };
 
 // ---------- thông báo, hộp thoại ----------
@@ -31,7 +32,7 @@ function bao(chu, nut, viec) {
 // nut: [[giá trị, chữ, lớp]]; trả về giá trị nút đã bấm, '' nếu bấm Esc
 function hoi(html, nut) {
   const h = $('hop');
-  $('hop-trong').innerHTML = `${html}<div class="nut">${nut.map(([v, c, l]) => `<button value="${v}" class="${l}">${c}</button>`).join('')}</div>`;
+  $('hop-trong').innerHTML = `${html}<div class="nut">${nut.map(([v, c, l]) => `<button value="${v}" class="${l}"${l === 'chinh' && !/<(input|textarea)/.test(html) ? ' autofocus' : ''}>${c}</button>`).join('')}</div>`;
   h.returnValue = '';
   h.showModal();
   return new Promise((xong) => h.addEventListener('close', () => xong(h.returnValue), { once: true }));
@@ -49,6 +50,7 @@ $('tep-anh').addEventListener('change', (e) => { const f = e.target.files[0]; e.
 // ---------- màn hình In vé ----------
 const soVe = (i) => C.hienSo(tt.ve, tt.ve.tuSo + i);
 const coKetQua = () => tt.ketQua.length > 0;
+const nguoiTai = (i) => (tt.inTen ? C.nguoiCua(tt, tt.ve.tuSo + i) : null);
 
 const MOI_TO = Object.keys(C.KHO).map(Number);
 $('moiTo').innerHTML = MOI_TO.map((n) => `<button type="button" role="radio" data-v="${n}" aria-label="${n} vé mỗi tờ">${n} vé</button>`).join('');
@@ -56,9 +58,14 @@ const so3 = (cot) => `<svg viewBox="0 0 44 38" aria-hidden="true">${cot.map((c, 
 $('xepChong').innerHTML = `<button type="button" role="radio" data-v="1">${so3([[1, 4, 7], [2, 5, 8], [3, 6, 9]])}<span><b>Cắt cả xấp rồi chồng lại</b><small>Chồng các xấp theo thứ tự là liền số</small></span></button>`
   + `<button type="button" role="radio" data-v="">${so3([[1, 2, 3], [4, 5, 6], [7, 8, 9]])}<span><b>Liền số trên từng tờ</b><small>Hợp khi giao nguyên tờ cho từng nhóm tự cắt</small></span></button>`;
 
+const NHOM = { '': 'Tất cả', truong: 'Trường học', tet: 'Tết', congty: 'Công ty', lehoi: 'Lễ hội, gây quỹ' };
+let nhomMau = '';
+$('loc-mau').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { nhomMau = b.dataset.v; veMau(); veIn(); } });
 function veMau() {
-  $('cac-mau').innerHTML = Object.entries(MAU).map(([k, m]) => `<button role="radio" data-v="${k}" aria-checked="${k === tt.ve.mau}">${veSvg({ ...tt.ve, mau: k, logo: '' }, 3.3, soVe(0), hinhVe())}${m.ten}</button>`).join('');
+  $('loc-mau').innerHTML = Object.entries(NHOM).map(([k, t]) => `<button class="the" role="tab" data-v="${k}" aria-selected="${k === nhomMau}">${t}</button>`).join('');
+  $('cac-mau').innerHTML = Object.entries(MAU).filter(([k, m]) => !nhomMau || m.nhom.split(' ').includes(nhomMau) || k === tt.ve.mau).map(([k, m]) => `<button role="radio" data-v="${k}" aria-checked="${k === tt.ve.mau}">${veSvg({ ...tt.ve, mau: k, logo: '' }, 3.3, soVe(0), hinhVe())}${m.ten}</button>`).join('');
   tieuDiem($('cac-mau'));
+  $('cac-mau').querySelector('[aria-checked=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 // nhóm lựa chọn: chỉ một nút nhận Tab, mũi tên để chuyển
 function tieuDiem(nhom) { for (const b of nhom.querySelectorAll('[role=radio]')) b.tabIndex = b.getAttribute('aria-checked') === 'true' ? 0 : -1; }
@@ -89,7 +96,7 @@ function veVe() {
   viTri = Math.min(viTri, ve.soLuong - 1);
   $('tap').style.setProperty('--ti-le', g.tiLe);
   $('tap').classList.toggle('mot', viTri === ve.soLuong - 1);
-  $('ve').innerHTML = veSvg(ve, g.tiLe, soVe(viTri), hinhVe());
+  $('ve').innerHTML = veSvg(ve, g.tiLe, soVe(viTri), hinhVe(), nguoiTai(viTri));
   $('lat').max = ve.soLuong - 1; $('lat').value = viTri;
   $('lat').setAttribute('aria-valuetext', `Vé số ${soVe(viTri)}`);
   $('so-dau').textContent = soVe(0); $('so-cuoi').textContent = soVe(ve.soLuong - 1);
@@ -108,12 +115,12 @@ function veIn() {
   const m = MAU[ve.mau]; // các chỉnh riêng của mẫu có ảnh
   $('chinh-mau').hidden = !m.anh;
   $('cm-anh').hidden = !m.rieng; $('cm-y').hidden = $('cm-toi').hidden = $('cm-chu').hidden = !(m.rieng && ve.anhNen); $('cm-hinh').hidden = m.rieng && ve.anChu;
-  $('ve-nen').textContent = ve.anhNen ? 'Đổi ảnh nền' : 'Chọn ảnh nền công ty';
+  $('ve-nen').textContent = ve.anhNen ? 'Đổi ảnh nền' : 'Chọn ảnh nền';
   $('ve-y').value = ve.anhY; $('ve-toi').value = ve.toi; $('ve-anchu').checked = ve.anChu; $('ve-hinh').checked = ve.hinhGiai;
 }
 
 const nhacSo = (chu = '', loi = false) => {
-  const khoa = coKetQua() ? 'Đã quay số với bộ vé này nên số vé được khóa. Bấm “Bộ vé mới” để đổi.' : '';
+  const khoa = coKetQua() ? 'Chương trình này đã quay số nên số vé được khóa. Muốn đổi thì nhân bản ở trang Chương trình.' : '';
   $('nhac-so').textContent = chu || khoa; $('nhac-so').hidden = !(chu || khoa); $('nhac-so').classList.toggle('loi', loi);
 };
 
@@ -175,7 +182,7 @@ $('logo-tep').addEventListener('change', async (e) => {
   } catch { bao('Không đọc được ảnh này. Chọn ảnh PNG hoặc JPG khác.'); }
 });
 
-const viecIn = (thu) => ({ loai: 've', ve: tt.ve, hinh: MAU[tt.ve.mau].anh ? hinhVe() : [], thu, ngang: C.khoVe(tt.ve.moiTo).ngang });
+const viecIn = (thu) => ({ loai: 've', ve: tt.ve, hinh: MAU[tt.ve.mau].anh ? hinhVe() : [], nguoi: tt.inTen ? tt.nguoi : [], thu, ngang: C.khoVe(tt.ve.moiTo).ngang });
 async function chayIn(nut, viec, dangLam) {
   const cu = nut.textContent; nut.disabled = true; nut.textContent = dangLam;
   try { return await viec(); } catch (e) { console.error(e); bao('Chưa in được. Kiểm tra máy in đã bật và đã cài trên Windows, rồi thử lại.'); return null; } finally { nut.disabled = false; nut.textContent = cu; }
@@ -186,7 +193,7 @@ const luuPdf = async (nut, viec, ten) => {
   const cu = nut.textContent; nut.disabled = true; nut.textContent = 'Đang tạo…'; baoLau(viec);
   try { const r = await may.pdf(viec, ten); if (r) bao(`Đã lưu ${r}`, 'Mở PDF', () => may.moPdf()); } catch (e) { console.error(e); bao('Không lưu được PDF. Nếu tệp cũ đang mở thì đóng lại rồi lưu lần nữa.'); } finally { nut.disabled = false; nut.textContent = cu; }
 };
-const tenBo = () => [tt.ve.donVi, tt.ve.noiDung, tt.ve.dongPhu].filter(Boolean).join(' ') || 'Bo ve';
+const tenBo = () => [tt.ve.donVi, tt.ve.noiDung, tt.ve.dongPhu].filter(Boolean).join(' ') || 'Chuong trinh';
 $('in-ve').onclick = () => inRa($('in-ve'), viecIn(false));
 $('in-thu').onclick = () => inRa($('in-thu'), viecIn(true));
 $('pdf-ve').onclick = () => luuPdf($('pdf-ve'), viecIn(false), `Vé ${soVe(0)}-${soVe(tt.ve.soLuong - 1)} ${tenBo()}`);
@@ -217,8 +224,8 @@ function veBan() {
   if (document.activeElement !== $('chuaBan')) $('chuaBan').value = tt.chuaBan;
   $('chuaBan').disabled = coKetQua();
   n.classList.toggle('loi', k.loi.length > 0);
-  n.textContent = k.loi.length ? `Không có trong bộ vé này: ${k.loi.slice(0, 4).join(', ')}${k.loi.length > 4 ? '…' : ''}. Vé chạy từ ${soVe(0)} đến ${soVe(tt.ve.soLuong - 1)}.`
-    : `${C.tien(k.ban)} vé tham gia quay, tiền bán vé ${C.tien(k.thu)} đồng.${coKetQua() ? ' Danh sách này đã khóa vì đã quay.' : ''}`;
+  n.textContent = k.loi.length ? `Không có trong chương trình này: ${k.loi.slice(0, 4).join(', ')}${k.loi.length > 4 ? '…' : ''}. Vé chạy từ ${soVe(0)} đến ${soVe(tt.ve.soLuong - 1)}.`
+    : `${C.tien(tt.chiCoTen && tt.nguoi.length ? C.veConLai({ ...tt, ketQua: [] }).length : k.ban)} vé tham gia quay${tt.ve.donGia ? `, tiền bán vé ${C.tien(k.thu)} đồng` : ''}.${coKetQua() ? ' Danh sách này đã khóa vì đã quay.' : ''}`;
 }
 
 const theSo = () => $('so-quay').children;
@@ -233,15 +240,16 @@ const datSo = (the, v) => { the.dataset.v = v; the.firstChild.style.transform = 
 
 // ---------- sân khấu ----------
 const hu = taoHieuUng($('hu-sau'), $('hu-truoc'));
-const NEN = { do: 'san-do', xanh: 'san-xanh' };
-const kieuBuc = () => (tt.san.nen === 'xanh' ? 'xanh' : 'do');
+const NEN = { do: 'san-do', xanh: 'san-xanh', hoi: 'san-hoi' };
+const kieuBuc = () => ({ xanh: 'xanh', hoi: 'hoi' }[tt.san.nen] || 'do');
 const hai = (n) => String(n).padStart(2, '0');
 
 function vePhong() {
   const { san, ve } = tt, rieng = san.nen === 'anh' && san.anhNen;
   const u = rieng ? urlAnh(san.anhNen) : `img/${NEN[san.nen] || 'san-do'}.jpg`;
   if ($('phong-anh').getAttribute('src') !== u) $('phong-anh').src = u;
-  $('san').classList.toggle('rieng', !!rieng); $('san').classList.toggle('san-xanh', san.nen === 'xanh');
+  $('san').classList.toggle('rieng', !!rieng); $('san').classList.toggle('san-xanh', san.nen === 'xanh'); $('san').classList.toggle('san-hoi', san.nen === 'hoi');
+  $('ghi-cong').hidden = !san.ghiCong; $('san-ghicong').checked = san.ghiCong;
   $('toi').style.opacity = rieng ? (bay ? san.toi / 100 : Math.max(san.toi, 58) / 100) : 0; // lúc quay thì phủ tối thêm cho rõ số
   const ct = [ve.noiDung, ve.dongPhu].map((x) => x.trim()).filter(Boolean).join(' ');
   $('bien').innerHTML = san.tieuDe ? `${ve.donVi.trim() || ve.logo ? `<div class="dv">${ve.logo ? `<img src="${ve.logo}" alt="">` : ''}${thoat(ve.donVi.trim())}</div>` : ''}${ct ? `<div class="ct" style="--co:${Math.min(6.4, 118 / ct.length).toFixed(2)}cqw;--co2:${Math.min(3.1, 80 / ct.length).toFixed(2)}cqw">${thoat(ct)}</div>` : ''}` : '';
@@ -299,7 +307,7 @@ function veSan(an = null) { // an: số đang quay, chưa cho lên bảng
     $('luot').textContent = moTa(v, vuaXong.luot);
     $('quay').hidden = !g; $('quay').disabled = !g;
     $('quay').textContent = !g ? '' : g.id === v.id ? 'Quay tiếp' : `Sang ${g.ten || 'giải kế'}`;
-    if (!g) $('doc-kq').textContent = `${vuaXong.doc}. Đã quay xong tất cả các giải.`;
+    if (!g) $('luot').textContent = 'Đã quay xong tất cả các giải.';
   } else if (!dangQuay) {
     $('quay').textContent = 'Quay số';
     tieuDeGiai(g ? g.ten || 'Giải' : 'Đã quay xong'); veMon(g || tt.giai.at(-1));
@@ -366,7 +374,8 @@ async function quay() {
   dangQuay = true; vuaXong = null;
   tieuDeGiai(g.ten || 'Giải'); veMon(g); $('luot').textContent = moTa(g, C.daTrung(tt, g.id) + 1);
   // Ghi xuống máy ngay khi có số, trước khi bánh dừng: tắt máy giữa chừng cũng không quay lại được
-  tt.ketQua.push({ giaiId: g.id, ten: '', so, luc: new Date().toISOString(), vang: false });
+  const nguoi = C.nguoiCua(tt, so);
+  tt.ketQua.push({ giaiId: g.id, ten: C.tenDu(nguoi), so, luc: new Date().toISOString(), vang: false });
   $('quay').disabled = true; $('doc-kq').textContent = '';
   await luuNgay();
   veGiai(); veSan(so);
@@ -375,7 +384,7 @@ async function quay() {
   $('khung-so').classList.remove('chay'); $('khung-so').classList.add('trung');
   dangQuay = false;
   const doc = `Vé số ${C.hienSo(tt.ve, so)} trúng ${g.ten || 'giải'}`;
-  $('doc-kq').textContent = doc;
+  if (nguoi) $('doc-kq').innerHTML = `<span class="nguoi">${thoat(nguoi.ten)}</span><span>${thoat([nguoi.bp, `vé số ${C.hienSo(tt.ve, so)}`].filter(Boolean).join(', '))}</span>`; else $('doc-kq').textContent = doc;
   vuaXong = { giaiId: g.id, luot: C.daTrung(tt, g.id), doc };
   hu.mung(lonNhat(g)); veGiai(); veBan(); veSan(); doMau();
   $('quay').focus({ focusVisible: false });
@@ -399,7 +408,7 @@ $('ds-giai').addEventListener('click', (e) => {
 });
 $('them-giai').onclick = () => { tt.giai.push({ id: `g${Date.now().toString(36)}`, ten: 'Giải Đặc biệt', soLuong: 1, hienVat: '', anh: '', nguon: '' }); veGiai(); veSan(); luu(); $('ds-giai').lastElementChild.querySelector('.ten-g').select(); };
 $('dan-ds').onclick = async () => {
-  if (coKetQua()) { bao('Đã quay số với bộ vé này nên không thay cả danh sách được. Sửa từng giải hoặc tạo bộ vé mới.'); return; }
+  if (coKetQua()) { bao('Chương trình này đã quay số nên không thay cả danh sách được. Sửa từng giải, hoặc nhân bản chương trình.'); return; }
   const r = await hoi(`<h2>Dán danh sách giải</h2><p>Mỗi dòng một giải, có thể ghi số lượng ở đầu. Hình minh họa tự chọn theo tên.</p><textarea id="ds-dan" aria-label="Danh sách giải" placeholder="01 Xe Honda Air Blade\n01 Tủ lạnh 4 cửa\n02 Máy giặt\nGiải Khuyến khích: 05 nồi cơm điện"></textarea>`, [['', 'Bỏ qua', 'phu'], ['ok', 'Tạo danh sách', 'chinh']]);
   if (r !== 'ok') return;
   const ds = docDanhSach($('ds-dan').value);
@@ -418,6 +427,7 @@ chonTrong($('nen-chon'), (v) => { if (v === 'anh' && !tt.san.anhNen) { chonNenSa
 $('nen-doi').onclick = () => chonNenSan();
 $('nen-toi').addEventListener('input', (e) => { tt.san.toi = +e.target.value; vePhong(); luu(); });
 $('san-bay').addEventListener('change', (e) => { tt.san.bay = e.target.checked; chuyenBay(true); veSan(); luu(); });
+$('san-ghicong').addEventListener('change', (e) => { tt.san.ghiCong = e.target.checked; vePhong(); luu(); });
 $('san-tieude').addEventListener('change', (e) => { tt.san.tieuDe = e.target.checked; vePhong(); veSan(); luu(); });
 $('ve-bay').onclick = () => { if (dangQuay) return; chuyenBay(!bay); veQuay(); };
 $('bay').addEventListener('click', (e) => {
@@ -489,8 +499,8 @@ $('bang').addEventListener('click', async (e) => {
   const k = tt.ketQua.find((x) => x.so === +b.dataset.so), g = tt.giai.find((x) => x.id === k.giaiId);
   const s = C.hienSo(tt.ve, k.so);
   if (k.vang) { await hoi(`<h2>Vé số ${s}</h2><p>Đã báo vắng mặt. ${thoat(g?.ten || 'Giải')} được quay lại một số khác.</p>`, [['', 'Đóng', 'chinh']]); return; }
-  const r = await hoi(`<h2>Vé số ${s} trúng ${thoat(g?.ten || '')}</h2><label for="nguoi">Người trúng</label><input id="nguoi" maxlength="60" value="${thoat(k.ten)}" placeholder="Họ tên, lớp">`, [['vang', 'Vắng mặt, quay lại giải này', 'chu'], ['', 'Bỏ qua', 'phu'], ['luu', 'Lưu tên', 'chinh']]);
-  if (r === 'luu') k.ten = $('nguoi').value.trim().slice(0, 60);
+  const r = await hoi(`<h2>Vé số ${s} trúng ${thoat(g?.ten || '')}</h2><label for="nguoi">Người trúng</label><input id="nguoi" maxlength="170" value="${thoat(k.ten)}" placeholder="Họ tên, lớp hoặc bộ phận">`, [['vang', 'Vắng mặt, quay lại giải này', 'chu'], ['', 'Bỏ qua', 'phu'], ['luu', 'Lưu tên', 'chinh']]);
+  if (r === 'luu') k.ten = $('nguoi').value.trim().slice(0, 170);
   if (r === 'vang') { k.vang = true; giaiChon = k.giaiId; }
   if (r === 'vang') veQuay(); else if (r) veSan();
   if (r) luuNgay();
@@ -506,45 +516,118 @@ const viecBB = () => ({ loai: 'bienban', tt });
 $('bb-in').onclick = () => inRa($('bb-in'), viecBB());
 $('bb-pdf').onclick = () => luuPdf($('bb-pdf'), viecBB(), `Biên bản quay số ${tenBo()}`);
 
-// ---------- chuyển màn hình, bộ vé ----------
-function moMan(quayso) {
-  $('m-in').hidden = quayso; $('m-quay').hidden = !quayso;
-  $('t-in').setAttribute('aria-selected', String(!quayso)); $('t-quay').setAttribute('aria-selected', String(quayso));
-  hu.bat(quayso);
-  if (quayso) { if (!dangQuay) { chuyenBay(bay); veQuay(); } } else { doMau(); veMau(); veIn(); }
+// ---------- người tham gia ----------
+const NHAN_BP = { truong: 'Lớp', congty: 'Bộ phận', hoi: 'Địa chỉ, tổ' };
+function veNguoi() {
+  const khoa = coKetQua(), n = tt.nguoi.length, co = tt.nguoi.filter((x) => x[1]).length, q = boDauTim($('tim-nguoi').value);
+  $('cot-bp').textContent = NHAN_BP[tt.ve.loai] || 'Lớp, bộ phận';
+  $('ds-nguoi').disabled = $('nhan-ds').disabled = khoa; $('chi-co-ten').disabled = khoa || !n; $('in-ten').disabled = !n;
+  $('in-ten').checked = tt.inTen; $('chi-co-ten').checked = tt.chiCoTen; $('xoa-nguoi').hidden = !n || khoa;
+  $('nhac-nguoi').textContent = khoa ? 'Đã quay số nên không thay danh sách được. Vẫn sửa được chính tả ở bảng bên.' : n ? `${C.tien(co)} người trên ${C.tien(tt.ve.soLuong)} vé, từ số ${soVe(0)} đến ${soVe(tt.ve.soLuong - 1)}.` : '';
+  const trung = new Map(tt.ketQua.map((k) => [k.so, k.vang ? 'Vắng mặt' : tt.giai.find((g) => g.id === k.giaiId)?.ten || 'Trúng']));
+  const loc = tt.nguoi.filter((x) => !q || boDauTim(`${x[1]} ${x[2]} ${C.hienSo(tt.ve, x[0])}`).includes(q));
+  $('hang-nguoi').innerHTML = loc.slice(0, 300).map((x) => `<tr data-so="${x[0]}" class="${trung.has(x[0]) ? 'trung' : ''}"><td class="so">${C.hienSo(tt.ve, x[0])}</td><td><input data-c="1" maxlength="80" aria-label="Họ tên vé ${x[0]}" value="${thoat(x[1])}"></td><td><input data-c="2" maxlength="80" aria-label="Lớp, bộ phận vé ${x[0]}" value="${thoat(x[2])}"></td><td>${thoat(trung.get(x[0]) || '')}</td></tr>`).join('');
+  $('dem-nguoi').textContent = !n ? '' : loc.length > 300 ? `Đang hiện 300 trong ${C.tien(loc.length)} người, gõ để tìm` : `${C.tien(loc.length)} người`;
+  $('trong-nguoi').textContent = !n ? 'Chưa có danh sách. Không bắt buộc: bỏ trống thì app quay theo số vé, trúng số nào ghi tên sau.' : loc.length ? '' : 'Không có ai khớp.';
 }
-$('t-in').onclick = () => moMan(false);
-$('t-quay').onclick = () => moMan(true);
-const veHet = () => { doMau(); veMau(); veIn(); if (!$('m-quay').hidden) { chuyenBay(bay); veQuay(); } };
+const boDauTim = (x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase();
+$('ds-nguoi').addEventListener('input', (e) => { const ds = C.docNguoi(e.target.value); $('nhac-dan').textContent = !e.target.value.trim() ? '' : ds.length ? `Đọc được ${C.tien(ds.length)} người. Dòng đầu: ${C.tenDu(ds[0])}${ds[0].so !== null ? `, vé ${ds[0].so}` : ''}.` : 'Chưa đọc được tên nào.'; });
+$('nhan-ds').onclick = () => {
+  const ds = C.docNguoi($('ds-nguoi').value), thu = structuredClone({ ve: tt.ve, nguoi: tt.nguoi }), loi = C.ganNguoi(thu, ds);
+  if (loi) { $('nhac-dan').textContent = loi; return; }
+  Object.assign(tt.ve, thu.ve); tt.nguoi = thu.nguoi; tt.chuaBan = ''; viTri = 0; $('ds-nguoi').value = ''; $('nhac-dan').textContent = '';
+  veNguoi(); luuNgay(); bao(`Đã gắn ${C.tien(ds.length)} người vào vé số ${soVe(0)} đến ${soVe(tt.ve.soLuong - 1)}.`);
+};
+$('in-ten').addEventListener('change', (e) => { tt.inTen = e.target.checked; luu(); });
+$('chi-co-ten').addEventListener('change', (e) => { tt.chiCoTen = e.target.checked; luu(); });
+$('tim-nguoi').addEventListener('input', veNguoi);
+$('hang-nguoi').addEventListener('input', (e) => { const x = tt.nguoi.find((k) => k[0] === +e.target.closest('tr').dataset.so); if (!x) return; x[+e.target.dataset.c] = e.target.value; const k = tt.ketQua.find((q) => q.so === x[0]); if (k) k.ten = C.tenDu({ ten: x[1], bp: x[2] }); luu(); });
+$('xoa-nguoi').onclick = async () => { if ((await hoi(`<h2>Xóa danh sách ${C.tien(tt.nguoi.length)} người?</h2><p>Số vé giữ nguyên, chỉ bỏ tên.</p>`, [['', 'Giữ lại', 'phu'], ['ok', 'Xóa danh sách', 'chinh']])) !== 'ok') return; tt.nguoi = []; tt.chiCoTen = false; veNguoi(); luuNgay(); };
 
-const thayDuoc = async (viec) => {
-  if (dangQuay) return false;
-  if (!coKetQua()) return true;
-  return (await hoi(`<h2>${viec}?</h2><p>Bộ vé đang làm đã có ${tt.ketQua.length} kết quả quay số. Lưu ra tệp trước nếu cần giữ.</p>`, [['', 'Quay lại', 'phu'], ['ok', viec, 'chinh']])) === 'ok';
-};
-$('bo-moi').onclick = async () => {
-  if (!(await thayDuoc('Tạo bộ vé mới'))) return;
-  const { donVi, logo, mau, cuong, dongTen, moiTo, xepChong } = tt.ve;
-  const { san } = tt, { hinhGiai, anhNen: nenVe, anhTiLe, anhY, toi, anChu } = tt.ve;
-  tt = C.trangThaiMoi(); Object.assign(tt.ve, { donVi, logo, mau, cuong, dongTen, moiTo, xepChong, hinhGiai, anhNen: nenVe, anhTiLe, anhY, toi, anChu }); tt.san = san;
-  viTri = 0; giaiChon = null; bay = true; moMan(false); luuNgay(); $('noiDung').focus();
-  bao('Đã tạo bộ vé mới, giữ lại tên đơn vị và mẫu vé.');
-};
+// ---------- trang Chương trình ----------
+let kho = [], locDonVi = '';
+const tenCT = (t) => [t.ve.noiDung, t.ve.dongPhu].map((x) => x.trim()).filter(Boolean).join(' ') || 'Chưa đặt tên';
+const lucSua = (ms) => { const d = new Date(ms), nay = new Date(); return d.toDateString() === nay.toDateString() ? `hôm nay ${d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}` : d.toLocaleDateString('vi-VN'); };
+const anhGiaiCua = (t) => [...new Set([...t.giai].reverse().map(anhCua))].slice(0, 5);
+async function napKho() { await (hen ? luuNgay() : 0); kho = (await may.ds()).ds.map((x) => ({ ...x, tt: C.lamSach(x.tt) })); for (const x of kho) if (!MAU[x.tt.ve.mau]) x.tt.ve.mau = 'nhungdo'; }
+async function veNha() {
+  await napKho();
+  const dv = [...new Set(kho.map((x) => x.tt.ve.donVi.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'));
+  if (locDonVi && !dv.includes(locDonVi)) locDonVi = '';
+  const ds = kho.filter((x) => !locDonVi || x.tt.ve.donVi.trim() === locDonVi);
+  $('nha-ds').innerHTML = !kho.length ? '<div class="nha-loc"><h2>Bắt đầu từ một dịp có sẵn</h2></div><div class="dip" id="dip-nha"></div>' : `<div class="nha-loc"><h2>Chương trình của bạn</h2>${dv.length > 1 ? [['', 'Mọi đơn vị'], ...dv.map((d) => [d, d])].map(([v, t]) => `<button class="the" data-dv="${thoat(v)}" aria-pressed="${v === locDonVi}">${thoat(t)}</button>`).join('') : ''}</div>
+    <div class="luoi-ct">${ds.map(({ ma: m, sua, tt: t }) => { const g = C.khoVe(5), da = C.daQuay(t), tong = C.tongSuat(t); return `<article class="the-ct${m === ma ? ' dang' : ''}" data-ma="${m}">
+      <button class="mo" data-v="mo" aria-label="Mở ${thoat(tenCT(t))}">${veSvg(t.ve, g.tiLe, C.hienSo(t.ve, t.ve.tuSo), anhGiaiCua(t))}<b>${thoat(tenCT(t))}</b><span>${thoat(t.ve.donVi.trim() || 'Chưa ghi đơn vị')}</span><span>${C.tien(t.ve.soLuong)} vé, ${da ? `đã quay ${da} trong ${tong} suất` : `${tong} suất quà, chưa quay`}. Sửa ${lucSua(sua)}</span></button>
+      <div class="viec"><button data-v="nhanban">Nhân bản</button><button data-v="luu">Lưu ra tệp</button><button data-v="xoa">Xóa</button></div></article>`; }).join('')}</div>`;
+  if (!kho.length) veDip($('dip-nha'), '');
+}
+const veDip = (o, chon) => { o.innerHTML = DIP.map((d) => { const t = taoTuDip(d.id, d.loai === 'truong' ? 'Trường của bạn' : d.loai === 'congty' ? 'Công ty của bạn' : 'Đơn vị của bạn'); return `<button type="button" role="radio" data-v="${d.id}" aria-checked="${d.id === chon}">${veSvg(t.ve, 3.3, C.hienSo(t.ve, t.ve.tuSo), anhGiaiCua(t))}${d.ten}</button>`; }).join(''); if (chon) tieuDiem(o); };
+async function moCT(m, t, man = 'in') { // chuyển sang một chương trình khác
+  await luuNgay(); ma = m; tt = C.lamSach(t); if (!MAU[tt.ve.mau]) tt.ve.mau = 'nhungdo';
+  viTri = 0; giaiChon = null; vuaXong = null; bay = true; nhomMau = ''; await may.dangMo(ma); moMan(man);
+}
+async function themCT(t, man) { const m = await may.maMoi(); await luuNgay(); await may.ghi(m, t); await moCT(m, t, man); }
+$('nha-ds').addEventListener('click', async (e) => {
+  const loc = e.target.closest('[data-dv]'); if (loc) { locDonVi = loc.dataset.dv; veNha(); return; }
+  const dip = e.target.closest('#dip-nha button'); if (dip) { moHopTao(dip.dataset.v); return; }
+  const b = e.target.closest('[data-v]'), o = e.target.closest('.the-ct'); if (!b || !o) return;
+  const x = kho.find((k) => k.ma === o.dataset.ma), v = b.dataset.v; if (!x) return;
+  if (v === 'mo') moCT(x.ma, x.tt, C.daQuay(x.tt) ? 'quay' : 'in');
+  if (v === 'nhanban') { const t = structuredClone(x.tt); t.ketQua = []; await themCT(t, 'in'); bao('Đã nhân bản: giữ mẫu vé, giải thưởng và danh sách, bỏ kết quả quay.'); }
+  if (v === 'luu') { const r = await may.luuBoVe(x.tt, [x.tt.ve.donVi, tenCT(x.tt)].filter(Boolean).join(' ')).catch(() => null); if (r) bao(`Đã lưu ${r}`); }
+  if (v === 'xoa') {
+    const da = C.daQuay(x.tt);
+    if (da && (await hoi(`<h2>Xóa “${thoat(tenCT(x.tt))}”?</h2><p>Chương trình này đã có ${da} kết quả quay số.</p>`, [['', 'Giữ lại', 'phu'], ['ok', 'Xóa', 'chinh']])) !== 'ok') return;
+    if (x.ma === ma) { clearTimeout(hen); hen = 0; ma = ''; tt = C.trangThaiMoi(); capNhatTab(); }
+    await may.xoa(x.ma); await veNha(); bao(`Đã xóa “${tenCT(x.tt)}”`, 'Hoàn tác', async () => { await may.hoanTac(x.ma); veNha(); });
+  }
+});
+
+let dipChon = 'hoixuan';
+function moHopTao(id = dipChon) {
+  dipChon = id; veDip($('dip'), id); const dv = new Map(kho.map((x) => [x.tt.ve.donVi.trim(), x.tt])); dv.delete('');
+  $('ds-donvi').innerHTML = [...dv.keys()].map((d) => `<option value="${thoat(d)}">`).join(''); $('tao-donvi').value = locDonVi; nhacTao(); $('hop-tao').returnValue = ''; $('hop-tao').showModal(); $('tao-donvi').focus();
+}
+const cuCuaDonVi = () => kho.find((x) => x.tt.ve.donVi.trim() && x.tt.ve.donVi.trim() === $('tao-donvi').value.trim())?.tt || null;
+function nhacTao() { const c = cuCuaDonVi(); $('tao-nhac').textContent = c && (c.ve.logo || c.ve.anhNen || c.san.anhNen) ? 'Đơn vị này đã có chương trình trước, app lấy lại logo và ảnh nền đã dùng.' : 'Mẫu vé, giải thưởng và sân khấu điền sẵn theo dịp, sửa lại được hết.'; }
+chonTrong($('dip'), (v) => { dipChon = v; for (const b of $('dip').children) b.setAttribute('aria-checked', String(b.dataset.v === v)); tieuDiem($('dip')); });
+$('tao-donvi').addEventListener('input', nhacTao);
+$('tao-so').addEventListener('input', (e) => { const n = e.target.value.replace(/\D/g, ''); e.target.value = n ? C.tien(+n) : ''; });
+$('hop-tao').addEventListener('close', async () => { if ($('hop-tao').returnValue !== 'tao') return; await themCT(taoTuDip(dipChon, $('tao-donvi').value.trim(), C.soNguyen($('tao-so').value, 1, C.SO_VE_TOI_DA, 100), cuCuaDonVi()), 'in'); bao('Đã tạo. Sửa chữ trên vé ở đây, sửa giải thưởng ở trang Quay số.'); });
+$('tao-form').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); $('hop-tao').close('tao'); } });
+$('tao-moi').onclick = () => moHopTao();
+
+// ---------- chuyển màn hình ----------
+const MAN = ['nha', 'nguoi', 'in', 'quay'];
+let man = 'nha';
+const capNhatTab = () => { for (const k of MAN) { $(`t-${k}`).setAttribute('aria-selected', String(k === man)); $(`t-${k}`).disabled = k !== 'nha' && !ma; } $('bo-luu').hidden = !ma; };
+function moMan(k) {
+  if (dangQuay || (k !== 'nha' && !ma)) return;
+  man = k; for (const x of MAN) $(`m-${x}`).hidden = x !== k;
+  capNhatTab(); hu.bat(k === 'quay');
+  if (k === 'nha') veNha(); if (k === 'nguoi') veNguoi();
+  if (k === 'in') { doMau(); veMau(); veIn(); }
+  if (k === 'quay') { chuyenBay(bay); veQuay(); }
+}
+for (const k of MAN) $(`t-${k}`).onclick = () => moMan(k);
 const luuTep = async () => { const r = await may.luuBoVe(tt, tenBo()).catch(() => { bao('Không lưu được vào thư mục này. Chọn thư mục khác.'); }); if (r) bao(`Đã lưu ${r}`); };
-const moTep = async () => {
-  if (!(await thayDuoc('Mở bộ vé khác'))) return;
-  dungBoVe(await may.moBoVe());
-};
-const dungBoVe = (r) => {
+const moTep = async () => dungBoVe(await may.moBoVe());
+const dungBoVe = async (r) => {
   if (!r) return;
-  if (r.loi || !r.tt?.ve) { bao(`${r.ten} không phải bộ vé CyberLotter hoặc đã hỏng.`); return; }
-  tt = C.lamSach(r.tt); if (!MAU[tt.ve.mau]) tt.ve.mau = 'nhungdo'; viTri = 0; giaiChon = null; bay = true; veHet(); luuNgay(); bao(`Đã mở ${r.ten}`);
+  if (r.loi || !r.tt?.ve) { bao(`${r.ten} không phải chương trình Xổ Số Vui hoặc đã hỏng.`); return; }
+  await themCT(C.lamSach(r.tt), Array.isArray(r.tt.ketQua) && r.tt.ketQua.length ? 'quay' : 'in'); bao(`Đã mở ${r.ten}`);
 };
-const moTepCho = async () => { if (await thayDuoc('Mở bộ vé khác')) dungBoVe(await may.tepCho()); };
-may.khiCoTep(() => { if (!$('hop').open && !$('hop-anh').open) moTepCho(); });
+const moTepCho = async () => { if (!dangQuay) dungBoVe(await may.tepCho()); };
+may.khiCoTep(() => { if (!document.querySelector('dialog[open]')) moTepCho(); });
 $('bo-luu').onclick = luuTep; $('bo-mo').onclick = moTep;
 
-$('gioi-thieu').onclick = async () => hoi(`<h2>CyberLotter ${thoat(await may.phienBan())}</h2><p>Bản đầu tiên ra đời khoảng năm 2007 ở Huế, viết giúp một trường tiểu học in vé quay số vui xuân cho học sinh. Bản này viết lại từ đầu trên cùng ý tưởng.</p><p>Miễn phí cho trường học, hội đoàn, công ty và các hoạt động gây quỹ. Chạy trên máy của bạn, chỉ dùng mạng khi bạn bấm tìm ảnh.</p>`, [['', 'Đóng', 'chinh']]);
+const LINK = 'https://github.com/thuanhuynh247/cyberlotter/releases/latest';
+async function gioiThieu() {
+  const r = await hoi(`<h2>Xổ Số Vui ${thoat(await may.phienBan())}</h2><p>Ứng dụng miễn phí của AT Solution, dành cho trường học, công ty, hội đoàn và ai cần in vé, quay số. Dữ liệu nằm trên máy của bạn, chỉ dùng mạng khi bạn bấm tìm ảnh.</p>
+    <div class="qr"><img src="img/qr-tai-app.svg" alt="Mã QR tải Xổ Số Vui"><div>Đưa mã này cho người khác quét để tải ứng dụng.<code>${LINK}</code></div></div><p class="nhac">Ý tưởng bắt nguồn từ CyberLotter, phần mềm in vé số viết ở Huế khoảng năm 2007 cho một trường tiểu học.</p>`, [['trang', 'Mở trang tải', 'chu'], ['chep', 'Chép đường dẫn', 'phu'], ['', 'Đóng', 'chinh']]);
+  if (r === 'chep') { await may.chepChu(LINK); bao('Đã chép đường dẫn tải ứng dụng.'); } if (r === 'trang') may.moTrangTai();
+}
+$('gioi-thieu').onclick = $('chia-se').onclick = gioiThieu;
 
 const toanMan = (b) => may.toanManHinh(b);
 $('to-man').onclick = () => toanMan();
@@ -552,24 +635,23 @@ let henYen; document.addEventListener('mousemove', () => { document.body.classLi
 may.khiToanManHinh((b) => { document.body.classList.toggle('chieu', b && !$('m-quay').hidden); $('to-man').textContent = b ? 'Thoát toàn màn hình' : 'Chiếu toàn màn hình'; });
 window.addEventListener('resize', () => { if (!$('m-quay').hidden && !dangQuay) veSan(); });
 document.addEventListener('keydown', (e) => {
-  if (e.ctrlKey && !e.altKey && !$('hop').open && !$('hop-anh').open) {
+  if (e.ctrlKey && !e.altKey && !document.querySelector('dialog[open]')) {
     const k = e.key.toLowerCase();
-    if (k === 's') { e.preventDefault(); luuTep(); } else if (k === 'o') { e.preventDefault(); moTep(); } else if (k === 'p') { e.preventDefault(); ($('m-in').hidden ? $('bb-in') : $('in-ve')).click(); }
+    if (k === 's') { e.preventDefault(); if (ma) luuTep(); } else if (k === 'o') { e.preventDefault(); moTep(); } else if (k === 'p') { e.preventDefault(); if (man === 'in') $('in-ve').click(); if (man === 'quay') $('bb-in').click(); }
     return;
   }
-  if (e.key === 'F11') { e.preventDefault(); if ($('m-in').hidden) toanMan(); }
+  if (e.key === 'F11') { e.preventDefault(); if (man === 'quay') toanMan(); }
   if (e.key === 'Escape' && document.body.classList.contains('chieu') && !$('hop').open) toanMan(false);
   if (e.key.toLowerCase() === 'b' && !$('m-quay').hidden && !dangQuay && !e.target.closest('input,textarea,dialog')) { e.preventDefault(); $('ve-bay').click(); }
   if (e.key === ' ' && !$('m-quay').hidden && !e.target.closest('input,textarea,button,dialog')) { e.preventDefault(); if (!e.repeat) quay(); }
 });
-window.addEventListener('beforeunload', () => { clearTimeout(hen); may.ghi(tt); });
+window.addEventListener('beforeunload', () => { clearTimeout(hen); if (ma) may.ghi(ma, tt); });
 
 // ---------- khởi động ----------
-$('bieu-tuong').innerHTML = `<path d="M1.5 7h29v6a3 3 0 0 0 0 6v6h-29v-6a3 3 0 0 0 0-6Z" fill="#fff"/>${hoa(16, 16.6, 7.6, 0, { loai: 'mai', canh: '#FFC814', net: '#8A4B00', nhi: '#B3240C', day: 0.5 })}`;
 await napPhong();
-tt = C.lamSach(await may.doc());
-if (!MAU[tt.ve.mau]) tt.ve.mau = 'nhungdo';
-veHet();
+const lanTruoc = await may.ds(), dau = lanTruoc.ds.find((x) => x.ma === lanTruoc.dangMo);
+if (dau) { ma = dau.ma; tt = C.lamSach(dau.tt); if (!MAU[tt.ve.mau]) tt.ve.mau = 'nhungdo'; }
+moMan('nha'); await napKho();
 const tepDau = await may.tepCho();
-if (tepDau && await thayDuoc('Mở bộ vé khác')) dungBoVe(tepDau);
+if (tepDau) await dungBoVe(tepDau);
 document.documentElement.dataset.sanSang = '1';

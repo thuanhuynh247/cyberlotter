@@ -21,3 +21,4 @@ html,body{background:#fff;color:#000;-webkit-print-color-adjust:exact;print-colo
 .bb .ky{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm;text-align:center;margin-top:8mm;break-inside:avoid}
 .bb .ky b{display:block}
 .bb .ky span{display:block;min-height:24mm}
+.bb .chan-trang{margin-top:6mm;font-size:8.5pt;color:#555;text-align:right}

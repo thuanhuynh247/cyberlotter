@@ -417,7 +417,109 @@ def xe_may():
     tube([(-.10, -.10, .26), (-.20, -.15, .20), (-.34, -.165, .236)], .018, cr); tube([(-.24, -.10, .24), (-.30, -.13, .10), (-.33, -.17, .015)], .012, xam); tube([(-.24, .10, .24), (-.30, .13, .10), (-.33, .17, .015)], .012, xam)
     phong_chup(1.05, 36, .20, .60, 7.6)
 
-DS = dict(xemay=xe_may, tulanh=tu_lanh, maygiat=may_giat, locnuoc=loc_nuoc, dienthoai=dien_thoai, lockhi=loc_khi, noicom=noi_com, loakeo=loa_keo, nuocnong=nuoc_nong, tivi=tivi, hopqua=hop_qua, lixi=li_xi, vang=vang, laptop=laptop, xedap=xe_dap, quat=quat, noichien=noi_chien, dieuhoa=dieu_hoa)
+def gau_bong():
+    long_ = mat('long', '#b5713a', .95, sheen=1., sheen_color='#ffd9a8', bump=.55, bump_scale=85, spec=.1); sang = mat('sang', '#f0d2a4', .95, sheen=1., sheen_color='#fff3dc', bump=.5, bump_scale=85, spec=.1)
+    den = mat('den', '#0a0706', .12, coat=1); do = mat('no', '#c3141c', .45, sheen=.4)
+    sph(.36, (0, 0, .40), long_, (1, .88, 1.06)); sph(.25, (0, -.17, .39), sang, (1, .60, 1.08)); sph(.315, (0, -.03, .93), long_, (1.08, .95, .95))
+    for s_ in (-1, 1):
+        sph(.115, (s_ * .245, .0, 1.18), long_, (1, .62, 1)); sph(.075, (s_ * .245, -.055, 1.18), sang, (1, .42, 1))
+        sph(.145, (s_ * .37, -.13, .50), long_, (.80, .85, 1.55), (math.radians(-28), math.radians(s_ * 34), 0)); sph(.165, (s_ * .24, -.34, .155), long_, (.95, 1.35, .92)); sph(.105, (s_ * .24, -.545, .165), sang, (1, .22, 1))
+        for k in range(3): a = math.radians(50 + 40 * k); sph(.024, (s_ * .24 + math.cos(a) * .062, -.572, .175 + math.sin(a) * .062), long_, (1, .4, 1))
+        sph(.036, (s_ * .115, -.30, .985), den); sph(.0105, (s_ * .115 - .012, -.334, 1.0), mat('b', '#fff', .2, emit='#fff', strength=1.5))
+        sph(.115, (s_ * .10, -.335, .665), do, (1.05, .42, .62), (0, math.radians(s_ * 20), 0))
+    sph(.135, (0, -.275, .865), sang, (1.12, .80, .82)); sph(.042, (0, -.385, .905), den, (1.25, .7, .85)); sph(.042, (0, -.375, .665), do, (1, .8, 1.1))
+    tube([(0, -.385, .87), (0, -.383, .835)], .006, den); tube([(-.055, -.367, .815), (-.028, -.382, .800), (0, -.383, .830), (.028, -.382, .800), (.055, -.367, .815)], .006, den)
+    phong_chup(.78, 16, .22, .62, 7.4)
+
+def cap_sach():
+    than = mat('than', '#1668c7', .62, sheen=.3, bump=.18, bump_scale=230); dam = mat('dam', '#0d3f86', .62, bump=.18, bump_scale=230); cam = mat('cam', '#ff9d1e', .45); vg = vang_(.22); kh = mat('khoa', '#e9ebef', .2, 1)
+    o = box((.78, .36, 1.02), (0, 0, .53), than, 0); b = o.modifiers.new('b', 'BEVEL'); b.width = .135; b.segments = 12; b.limit_method = 'ANGLE'
+    o = box((.62, .20, .46), (0, -.215, .33), dam, 0); b = o.modifiers.new('b', 'BEVEL'); b.width = .075; b.segments = 10; b.limit_method = 'ANGLE'
+    o = box((.655, .17, .17), (0, -.225, .545), than, 0); b = o.modifiers.new('b', 'BEVEL'); b.width = .06; b.segments = 8; b.limit_method = 'ANGLE'
+    tube([(-.355, -.183, .30), (-.36, -.183, .82), (-.27, -.183, .985), (0, -.183, 1.005), (.27, -.183, .985), (.36, -.183, .82), (.355, -.183, .30)], .012, cam)
+    for x in (-.17, .17): box((.075, .03, .15), (x, -.318, .505), cam, .010); box((.095, .02, .055), (x, -.336, .47), kh, .010)
+    box((.05, .03, .085), (.30, -.196, .955), kh, .010)
+    v = [(math.cos(math.radians(90 + 36 * i)) * (.075 if i % 2 == 0 else .032), math.sin(math.radians(90 + 36 * i)) * (.075 if i % 2 == 0 else .032)) for i in range(10)]
+    st = prism(v, .022, vg, .006); st.location = (0, -.190, .80)
+    tube([(-.10, .05, 1.02), (-.09, .05, 1.12), (.09, .05, 1.12), (.10, .05, 1.02)], .022, dam)
+    for s_ in (-1, 1): tube([(s_ * .20, .20, .98), (s_ * .30, .36, .72), (s_ * .32, .34, .36), (s_ * .30, .18, .10)], .040, dam); o = box((.13, .20, .36), (s_ * .40, .0, .27), dam, 0); b = o.modifiers.new('b', 'BEVEL'); b.width = .05; b.segments = 8; b.limit_method = 'ANGLE'
+    phong_chup(.76, 24, .24, .56, 7.4)
+
+def sach():
+    giay = mat('giay', '#f5ecd8', .8, bump=.5, bump_scale=60); vg = mat('nhu', '#ffc552', .28, .85)
+    def quyen(w, d, h, z, mau, xoay, x=0., y=0.):
+        b = mat('bia' + mau, mau, .42, coat=.35); g = bpy.data.objects.new('g', None); bpy.context.collection.objects.link(g)
+        ps = [box((w - .035, d - .05, h - .034), (.004, 0, 0), giay, .002), box((w, d, .016), (0, 0, h / 2 - .008), b, .005), box((w, d, .016), (0, 0, -h / 2 + .008), b, .005), cyl(h / 2, d, (-w / 2 + .012, 0, 0), b, .004, FR)]
+        ps[-1].scale = (.42, 1, 1)
+        for k in (-.36, .36): ps.append(box((.004, .012, h * .8), (-w / 2 - .029, d * k, 0), vg, 0))
+        for o in ps: o.parent = g
+        g.location = (x, y, z + h / 2); g.rotation_euler = (0, 0, math.radians(xoay)); return z + h
+    z = quyen(1.02, .76, .13, 0, '#0f5e9c', 4); z = quyen(.96, .72, .155, z, '#c4231f', -9, .02); z = quyen(.98, .70, .115, z, '#1f8a55', 7, -.02); z = quyen(.86, .64, .14, z, '#f0a51c', -5, .02)
+    # quyển mở trên cùng
+    def trang(s_):
+        def f(u, v): x = u * .46; return (s_ * x, (v - .5) * .60, .085 * math.sin(min(1, u * 1.15) * pi * .92) * (1 - .35 * u) + .016)
+        o = manh(f, giay, 28, 8, .004); o.location = (.02, -.02, z + .012); o.rotation_euler = (0, 0, math.radians(8))
+        for k in range(7):
+            vv = .84 - k * .115
+            def d(u, v, vv=vv, k=k): uu = .14 + u * (.70 if k % 3 else .5); p = f(uu, vv + v * .016); return (p[0], p[1], p[2] + .0045)
+            q = manh(d, mat('chu', '#6a5a4a', .8), 18, 1, 0); q.location = o.location; q.rotation_euler = o.rotation_euler
+    b = box((.96, .63, .014), (.02, -.02, z + .008), mat('bm', '#6a2fa0', .4, coat=.3), .004, (0, 0, math.radians(8))); trang(-1); trang(1)
+    tube([(.02, .28, z + .05), (.05, -.10, z + .045), (.06, -.33, z + .03), (.10, -.40, z - .12)], .012, mat('ruy', '#c3141c', .5))
+    phong_chup(.74, 26, .46, .36, 7.4)
+
+def but_mau():
+    coc = mat('coc', '#f4f4f2', .25, coat=.8); vg = vang_(.2); go = mat('go', '#e2b27a', .7); rnd = random.Random(5)
+    def f(u, v): a = u * 2 * pi; r = .265 + .03 * v; return (math.cos(a) * r, math.sin(a) * r, .56 * v)
+    manh(f, coc, 96, 10, .022); cyl(.265, .02, (0, 0, .012), coc, .004); tor(.297, .012, (0, 0, .56), vg); tor(.281, .008, (0, 0, .30), vg); cyl(.27, .01, (0, 0, .30), mat('toi', '#1a1210', .9), 0)
+    for k in range(5): a = math.radians(-90 + (k - 2) * 27); o = sph(.036, (math.cos(a) * .278, math.sin(a) * .278, .15), mat(f'cham{k}', ['#e23b2e', '#ffb31a', '#24a05a', '#1f78d6', '#8a3fc0'][k], .3, coat=1), (1, .22, 1), (0, 0, a + pi / 2))
+    M = ['#e23b2e', '#ff7a1a', '#ffc21a', '#7cc23a', '#1f9a58', '#19a7b8', '#1f6fd6', '#4a3fc0', '#a03fc0', '#e8468a', '#8a4a22', '#22262e']
+    for i in range(12):
+        a = i / 12 * 2 * pi + .2; r = .20 if i % 2 else .11; ng = .34 if i % 2 else .17; L = .86 + rnd.uniform(-.06, .10); p = Vector((math.cos(a) * r * .5, math.sin(a) * r * .5, .16)); d = Vector((math.cos(a) * ng, math.sin(a) * ng, 1)).normalized()
+        q = d.to_track_quat('Z', 'Y').to_euler(); m = mat(f'm{i}', M[i], .28, coat=.8)
+        o = cyl(.040, L, p + d * L / 2, m, .003, q, 6); 
+        for pol in o.data.polygons: pol.use_smooth = False
+        cyl(.040, .11, p + d * (L + .055), go, 0, q, 24, r2=.013); cyl(.0135, .035, p + d * (L + .125), m, 0, q, 16, r2=.002)
+    phong_chup(.80, 14, .24, .62, 7.4)
+
+def bong_da():
+    ph = (1 + 5 ** .5) / 2; V5 = []; V6 = []
+    for a in (-1, 1):
+        for b in (-ph, ph): V5 += [Vector((0, a, b)).normalized(), Vector((a, b, 0)).normalized(), Vector((b, 0, a)).normalized()]
+    for a in (-1, 1):
+        for b in (-1, 1):
+            for c in (-1, 1): V6.append(Vector((a, b, c)).normalized())
+            V6 += [Vector((a / ph, 0, b * ph)).normalized(), Vector((0, a * ph, b / ph)).normalized(), Vector((a * ph, b / ph, 0)).normalized()]
+    N = [(v, 2.32744, 1) for v in V5] + [(v, 2.26728, 0) for v in V6]; nu, nv = 900, 450; R = .5; vs = []; k5 = []; from mathutils import Euler
+    E = Euler((.35, .25, .5)).to_matrix(); N = [(E @ v, r, k) for v, r, k in N]
+    for i in range(nv + 1):
+        t = pi * i / nv
+        for j in range(nu):
+            p = 2 * pi * j / nu; d = Vector((math.sin(t) * math.cos(p), math.sin(t) * math.sin(p), math.cos(t)))
+            a = sorted(((d.dot(v) / r, k) for v, r, k in N), reverse=True)[:2]; h = (a[0][0] - a[1][0]) * 2.3; ranh = math.exp(-(h / .022) ** 2)
+            vs.append(d * R * (1 - .020 * ranh + .012 * min(1, h * 6))); k5.append((a[0][1], ranh))
+    fs, ms = [], []
+    for i in range(nv):
+        for j in range(nu): q = (i * nu + j, i * nu + (j + 1) % nu, (i + 1) * nu + (j + 1) % nu, (i + 1) * nu + j); fs.append(q); ms.append(k5[q[0]][0])
+    me = bpy.data.meshes.new('bong'); me.from_pydata(vs, [], fs); o = bpy.data.objects.new('bong', me); bpy.context.collection.objects.link(o)
+    me.materials.append(mat('tr', '#f4f4f1', .34, coat=.5, bump=.06, bump_scale=300)); me.materials.append(mat('de', '#121318', .32, coat=.6, bump=.06, bump_scale=300)); me.polygons.foreach_set('material_index', ms)
+    for p in me.polygons: p.use_smooth = True
+    o.location = (0, 0, .5); phong_chup(.62, 18, .22, .50, 7.4)
+
+def dong_ho():
+    khung = mat('khung', '#c9ccd3', .16, 1); den = mat('den', '#040405', .05, coat=1); day = mat('day', '#16181d', .55); rnd = 0
+    rbox(.62, .74, .17, .17, (0, 0, .80), khung, .035); rbox(.56, .68, .02, .145, (0, -.088, .80), den, .008); rbox(.50, .62, .004, .12, (0, -.100, .80), man_hinh('mh', [(0, (.02, .02, .10)), (.5, (.10, .04, .30)), (1, (.40, .05, .30))]), .0005)
+    e = mat('so', '#fff', emit='#ffffff', strength=3); text('10:08', (0, -.104, .90), .185, e, extrude=.0005); text('27', (.155, -.104, 1.035), .07, mat('so2', '#fff', emit='#ffb45e', strength=3), extrude=.0005)
+    for r, c, t in ((.105, '#ff2d55', .78), (.080, '#7cff3a', .62), (.055, '#29d3ff', .85)): tube([(-.10 + math.cos(pi / 2 - a * 2 * pi * t / 40) * r, -.104, .665 + math.sin(pi / 2 - a * 2 * pi * t / 40) * r) for a in range(41)], .0095, mat('v' + c, c, emit=c, strength=2.2), bezier=False)
+    for i, (h, c) in enumerate(((.055, '#ffb45e'), (.09, '#ffb45e'), (.07, '#ffb45e'), (.12, '#ff7a3c'))): box((.022, .003, h), (.075 + i * .04, -.104, .615 + h / 2), mat(f'c{i}', c, emit=c, strength=2), 0)
+    cyl(.048, .05, (.332, 0, .90), khung, .008, (0, pi / 2, 0)); box((.03, .06, .17), (.314, 0, .70), khung, .012)
+    def dai(s_):
+        def f(u, v): t = u; w = .25 - .035 * t; a = t * 1.9; R = .40; y = R * (1 - math.cos(a)) * 1.0; z = .80 + s_ * (.35 + R * math.sin(a) * .98); return ((v - .5) * 2 * w, y, z)
+        return manh(f, day, 40, 10, .055)
+    dai(1); dai(-1); 
+    for k in range(4): cyl(.017, .02, (0, .045 + k * .055, .80 - .35 - .19 - k * .075), den, 0, (math.radians(60), 0, 0), 24)
+    phong_chup(.80, 24, .18, .78, 7.4)
+
+DS = dict(gaubong=gau_bong, capsach=cap_sach, sach=sach, butmau=but_mau, bongda=bong_da, dongho=dong_ho, xemay=xe_may, tulanh=tu_lanh, maygiat=may_giat, locnuoc=loc_nuoc, dienthoai=dien_thoai, lockhi=loc_khi, noicom=noi_com, loakeo=loa_keo, nuocnong=nuoc_nong, tivi=tivi, hopqua=hop_qua, lixi=li_xi, vang=vang, laptop=laptop, xedap=xe_dap, quat=quat, noichien=noi_chien, dieuhoa=dieu_hoa)
 if __name__ == '__main__':
     for t in (sys.argv[1:] or DS):
         reset(); DS[t](); render(t, 800, 800, int(os.environ.get('SPP', 40)))

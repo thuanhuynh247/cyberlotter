@@ -9,7 +9,8 @@ function dauCat(g) {
   return `<svg style="left:0;top:0;width:${g.rongTo}mm;height:${g.caoTo}mm" viewBox="0 0 ${g.rongTo} ${g.caoTo}"><path d="${d}" stroke="#000" stroke-width=".2" fill="none"/></svg>`;
 }
 
-function trangVe(ve, thu, hinh) {
+function trangVe(ve, thu, hinh, nguoi) {
+  const ten = new Map(nguoi.filter((x) => x[1]).map((x) => [x[0], { ten: x[1], bp: x[2] }]));
   const g = khoVe(ve.moiTo), v = dungVe(ve, g.tiLe, hinh), cat = dauCat(g);
   const vb = `0 0 ${v.rong} 100`;
   let h = `<svg class="kho" aria-hidden="true"><symbol id="khuon" viewBox="${vb}">${v.khuon}</symbol></svg>`;
@@ -18,7 +19,7 @@ function trangVe(ve, thu, hinh) {
     h += `<section class="to" style="width:${g.rongTo}mm;height:${g.caoTo - 0.1}mm">${cat}`;
     soTrenTo(ve, t).forEach((so, p) => {
       if (so === null) return;
-      h += `<svg style="left:${g.o[p].x}mm;top:${g.o[p].y}mm;width:${g.rong}mm;height:${g.cao}mm" viewBox="${vb}"><use href="#khuon" width="${v.rong}" height="100"/>${v.so(thu ? 'IN THỬ' : hienSo(ve, so))}</svg>`;
+      h += `<svg style="left:${g.o[p].x}mm;top:${g.o[p].y}mm;width:${g.rong}mm;height:${g.cao}mm" viewBox="${vb}"><use href="#khuon" width="${v.rong}" height="100"/>${v.so(thu ? 'IN THỬ' : hienSo(ve, so), thu ? null : ten.get(so))}</svg>`;
     });
     h += '</section>';
   }
@@ -40,24 +41,25 @@ function bienBan(tt) {
   const h = `<main class="bb">
   <header><p><b>${thoat(ve.donVi) || '................................'}</b></p><p>............, ngày ${ngay.getDate()} tháng ${ngay.getMonth() + 1} năm ${ngay.getFullYear()}</p></header>
   <h1>Biên bản quay số trúng thưởng</h1><p>${thoat([ve.noiDung, ve.dongPhu].filter(Boolean).join(' '))}</p>
-  <h2>Số vé và tiền bán vé</h2>
+  <h2>${ve.donGia ? 'Số vé và tiền bán vé' : 'Số phiếu dự thưởng'}</h2>
   <table><tbody>
     <tr><td>Vé đã in, từ số ${hienSo(ve, ve.tuSo)} đến ${hienSo(ve, soCuoi(ve))}</td><td class="so">${tien(k.phatHanh)} vé</td></tr>
-    <tr><td>Vé chưa bán, không tham gia quay${gop.length ? `: ${gop.map(([a, b]) => (a === b ? hienSo(ve, a) : `${hienSo(ve, a)}–${hienSo(ve, b)}`)).join(', ')}` : ''}</td><td class="so">${tien(k.chuaBan)} vé</td></tr>
-    <tr><td>Vé đã bán, tham gia quay</td><td class="so">${tien(k.ban)} vé</td></tr>
-    <tr><td>Tiền phải thu, ${tien(k.ban)} vé × ${tien(ve.donGia)} đồng</td><td class="so"><b>${tien(k.thu)} đồng</b></td></tr>
+    <tr><td>${ve.donGia ? 'Vé chưa bán' : 'Phiếu chưa phát'}, không tham gia quay${gop.length ? `: ${gop.map(([a, b]) => (a === b ? hienSo(ve, a) : `${hienSo(ve, a)}–${hienSo(ve, b)}`)).join(', ')}` : ''}</td><td class="so">${tien(k.chuaBan)} vé</td></tr>
+    <tr><td>${ve.donGia ? 'Vé đã bán' : 'Phiếu đã phát'}, tham gia quay</td><td class="so">${tien(k.ban)} vé</td></tr>
+    ${tt.nguoi?.length ? `<tr><td>Danh sách người tham gia${tt.chiCoTen ? ' (chỉ quay vé có tên)' : ''}</td><td class="so">${tien(tt.nguoi.filter((x) => x[1]).length)} người</td></tr>` : ''}${ve.donGia ? `<tr><td>Tiền phải thu, ${tien(k.ban)} vé × ${tien(ve.donGia)} đồng</td><td class="so"><b>${tien(k.thu)} đồng</b></td></tr>` : ''}
   </tbody></table>
   <h2>Kết quả</h2>
   <table><thead><tr><th>Giải</th><th>Phần thưởng</th><th>Số trúng</th><th>Người trúng</th><th class="so">Giờ quay</th><th>Ký nhận</th></tr></thead><tbody>${hang.join('') || '<tr><td colspan="6">Chưa quay số.</td></tr>'}</tbody></table>
   ${vang.length ? `<p style="margin-top:3mm">Số đã gọi nhưng vắng mặt, giải được quay lại: ${vang.join(', ')}.</p>` : ''}
   <div class="ky"><div><b>Người quay số</b><span>(ký, ghi rõ họ tên)</span></div><div><b>Người chứng kiến</b><span>(ký, ghi rõ họ tên)</span></div><div><b>Đại diện đơn vị</b><span>(ký, ghi rõ họ tên)</span></div></div>
+  <p class="chan-trang">Lập bằng Xổ Số Vui, AT Solution</p>
   </main>`;
   return { h, kho: '210mm 297mm' };
 }
 
 window.dungTrang = async (viec) => {
   await napPhong();
-  const { h, kho } = viec.loai === 'bienban' ? bienBan(viec.tt) : trangVe(viec.ve, viec.thu, viec.hinh || []);
+  const { h, kho } = viec.loai === 'bienban' ? bienBan(viec.tt) : trangVe(viec.ve, viec.thu, viec.hinh || [], viec.nguoi || []);
   const st = document.createElement('style');
   st.textContent = `@page{size:${kho};margin:0}`;
   document.head.append(st);

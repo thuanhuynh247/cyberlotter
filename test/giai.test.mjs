@@ -37,6 +37,8 @@ test('nhận các cách viết khác nhau', () => {
   assert.deepEqual(g('2 máy lạnh Daikin'), ['Máy lạnh Daikin', '', 2]);
   assert.deepEqual(g('1. Tivi Samsung 55 inch'), ['Tivi Samsung 55 inch', '', 1]);
   assert.deepEqual(g('iPhone 16'), ['iPhone 16', '', 1]);
+  assert.deepEqual(g('01 Chỉ vàng 9999'), ['Chỉ vàng 9999', '', 1]);
+  assert.deepEqual(g('05 Bộ bút màu'), ['Bộ bút màu', '', 5]);
   assert.deepEqual(docDanhSach('\n  \n'), []);
 });
 
