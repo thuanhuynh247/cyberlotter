@@ -32,7 +32,7 @@ npm start
 npm run build:win
 ```
 
-Mỗi lần đẩy lên nhánh `main`, GitHub Actions build trên `windows-latest`, chạy thử bản .exe rồi đưa lên Releases. Muốn ra bản mới, tăng `version` trong `package.json`. Logo AT Solution ở `app/img/at-solution.svg`. Mã QR sinh bằng `node scripts/thuong-hieu.mjs`.
+Mỗi lần đẩy lên nhánh `main`, GitHub Actions build trên `windows-latest`, chạy thử bản .exe rồi đưa lên Releases. Muốn ra bản mới, tăng `version` trong `package.json`. Logo AT Solution (biểu tượng và bản ngang, dùng trên nền tối) ở `app/img/at-solution.svg` và `app/img/at-solution-ngang.svg`. Mã QR sinh bằng `node scripts/thuong-hieu.mjs`.
 
 Hình 3D trong `app/img` tự dựng bằng Blender, mã ở `scripts/3d`. Ý tưởng bắt nguồn từ CyberLotter, phần mềm in vé số viết ở Huế khoảng năm 2007 cho một trường tiểu học.
 

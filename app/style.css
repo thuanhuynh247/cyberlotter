@@ -21,7 +21,7 @@ img{-webkit-user-drag:none}
 .thanh button{-webkit-app-region:no-drag}
 .ten{display:flex;align-items:center;gap:9px;font:400 18px/1 "Yeseva One",serif;color:var(--vang-sang);padding-right:4px;white-space:nowrap}
 .ten img{width:28px;height:28px;object-fit:contain}
-.ten .at{width:30px;height:19px;margin-left:3px;padding-left:10px;box-sizing:content-box;border-left:1px solid #7C5426}
+.ten .at{width:27px;height:27px;margin-left:3px;padding-left:12px;box-sizing:content-box;border-left:1px solid #7C5426}
 .thanh nav{display:flex;align-items:flex-end;gap:4px}
 .thanh nav button{padding:0 16px;white-space:nowrap;height:36px;font-weight:500;font-size:15px;color:var(--kem-mo);border-radius:4px 4px 0 0}
 .thanh nav button:hover{color:var(--kem);background:#45080F}
@@ -255,7 +255,7 @@ body.chieu.yen .dieu-san{opacity:0!important}
 .doc .nguoi{display:block;font:400 min(4cqw,7.2cqh)/1.18 "Yeseva One",serif;color:#FFF3C8}
 .doc .nguoi+span{font-size:.86em;color:var(--vang-sang)}
 .ghi-cong{right:12px;bottom:7px;z-index:5;display:flex;align-items:center;gap:7px;font-size:clamp(11px,1.5cqh,17px);color:rgb(255 241 210/.86);text-shadow:0 1px 3px #000}
-.ghi-cong img{height:1.25em}
+.ghi-cong img{height:max(24px,1.6em)}
 .quay-man .ghi-cong{display:none}
 
 /* ---- trang Chương trình ---- */
@@ -267,8 +267,9 @@ body.chieu.yen .dieu-san{opacity:0!important}
 .nha-dau .nut button{height:44px;padding:0 20px;font-size:15px}
 .nha-dau .phu{background:rgb(42 3 7/.66)}
 .nha-dau .phu:hover{background:var(--son-sang)}
-.nha-at{position:absolute;right:28px;top:20px;display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;text-shadow:0 1px 4px #000}
-.nha-at img{height:22px}
+/* logo AT Solution bản nền tối: đặt trên màu surface tối của bộ nhận diện, không đặt thẳng lên ảnh màn nhung */
+.nha-at{position:absolute;right:24px;top:18px;padding:9px 15px 9px 12px;border-radius:6px;background:#0B2238}
+.nha-at img{display:block;width:165px;height:30px}
 .nha-ds{padding:8px 40px 40px;display:grid;gap:14px;max-width:1560px;margin:0 auto}
 .nha-loc{display:flex;flex-wrap:wrap;gap:10px 8px;align-items:center}
 .nha-loc h2{font-size:19px;font-weight:600;color:var(--vang-sang);margin-right:auto}
