@@ -150,7 +150,7 @@ module.exports = async ({ chinh, taoPdf, thuMuc, dsChuongTrinh, kemAnh, docBoVe,
   await bam('#t-nha'); await nghi(500); await js(`document.querySelector('[data-dv=""]')?.click()`); await cho(`document.querySelectorAll('.the-ct').length===7`, 'bảy chương trình'); await nghi(400); await chup('31-chuong-trinh');
   // chương trình quay số vẫn mở đúng màn quay số sau khi vừa chơi Bingo
   await js(`document.querySelectorAll('.the-ct')[1].querySelector('.mo').click()`); await cho(`document.body.dataset.choi==='quay'`, 'quay lại chương trình quay số'); dung(await js(`document.getElementById('t-in').textContent==='In vé'&&document.querySelector('#ve svg')!==null`), 'giao diện trả về quay số');
-  await bam('#cachchoi [data-v=bingo]'); await nghi(400); { const t = luuRa(); dung(t.ketQua.length || (t.choi === 'bingo' && t.ve.tuSo === 1), 'đổi quay số sang Bingo ngay trong trang In vé'); }
+  await bam('#cachchoi [data-v=bingo]'); await cho(`document.body.dataset.choi==='bingo'`, 'đổi cách chơi'); await nghi(1200); { const t = luuRa(); dung(t.ketQua.length || (t.choi === 'bingo' && t.ve.tuSo === 1), `đổi quay số sang Bingo ngay trong trang In vé (${t.choi}, từ số ${t.ve.tuSo}, ${t.ketQua.length} kết quả)`); }
   { const t = Date.now(), lon = luuRa(); lon.choi = 'bingo'; lon.ve.soLuong = 1000; const p = await taoPdf({ loai: 'the', tt: lon, van: [1] }); dung(dem(p) === 250, `PDF 1000 thẻ có 250 tờ, dựng trong ${((Date.now() - t) / 1000).toFixed(1)} giây, ${(p.length / 1e6).toFixed(1)} MB`); }
   console.log('SMOKE_OK', process.platform, process.versions.electron);
 };

@@ -617,7 +617,7 @@ function doiCachChoi(v) {
   if (v === 'bingo' && tt.ve.tuSo === 1000) tt.ve.tuSo = 1; // thẻ đánh số từ 1 cho dễ đọc, trừ khi đã gắn tên
   if (v === 'bingo' && tt.nguoi.length) { const lech = tt.nguoi[0][0] - tt.ve.tuSo; if (lech > 0 && !tt.nguoi.some((x) => x[0] - lech < tt.ve.tuSo)) tt.nguoi = tt.nguoi.map((x) => [x[0] - lech, x[1], x[2]]); }
   if (v === 'bingo' && tt.san.nen !== 'anh') tt.san.nen = 'nhat';
-  tt.chuaBan = ''; viTri = 0; bay = true; vuaXong = null; giaiChon = null; bingo.moi(); datCachChoi(); moMan('in'); luu();
+  tt.chuaBan = ''; viTri = 0; bay = true; vuaXong = null; giaiChon = null; bingo.moi(); datCachChoi(); moMan('in'); luuNgay();
 }
 const bingo = taoBingo({
   get tt() { return tt; }, get bay() { return bay; }, get dangQuay() { return dangQuay; }, set dangQuay(v) { dangQuay = v; }, hu, bao, hoi, luu, luuNgay, inRa, luuPdf, tenBo, chonTrong, tieuDiem, anhCua, tenQua, lonNhat, veGiai, veBan, veBay,
