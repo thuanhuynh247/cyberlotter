@@ -38,6 +38,10 @@ Số trúng lấy từ bộ sinh số ngẫu nhiên mật mã của hệ điều
 
 Chương trình, danh sách người tham gia và ảnh chỉ nằm trên máy của bạn. **Lưu ra tệp** tạo một tệp `.xosovui` chứa đủ mọi thứ, kể cả danh sách tên, để chép sang máy khác. App chỉ dùng mạng khi bạn bấm **Tìm ảnh** (Wikimedia Commons, Openverse) hoặc dán một địa chỉ ảnh. Ảnh giấy phép mở hiện tên tác giả ở góc màn bày giải; ảnh lấy từ Google hay trang bán hàng thì bạn tự chịu trách nhiệm về quyền sử dụng.
 
+## Trang web giới thiệu
+
+Thư mục `web` là trang tĩnh, không cần build. Đưa lên Vercel: **Add New, Project**, chọn kho này, **Root Directory** là `web`, **Framework Preset** là Other. Thẻ và luật Bingo trên trang dùng chung mã với ứng dụng: sửa `app/js` xong thì chạy `node scripts/web.mjs` để chép sang.
+
 ## Dành cho người sửa mã
 
 ```

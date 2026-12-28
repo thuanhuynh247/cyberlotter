@@ -2,7 +2,7 @@ name: Build Windows (.exe)
 on:
   push:
     branches: [main]
-    paths-ignore: ["**.md"]
+    paths-ignore: ["**.md", "web/**", "scripts/web.mjs", "scripts/3d/**"]
   pull_request:
   workflow_dispatch:
 permissions:

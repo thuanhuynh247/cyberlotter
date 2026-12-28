@@ -1,7 +1,7 @@
 {
   "name": "xo-so-vui",
   "productName": "Xo So Vui",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "description": "Xổ Số Vui: in vé số, quay số trúng thưởng và chơi Bingo kiểu Nhật cho trường học, công ty, hội đoàn. AT Solution.",
   "author": "AT Solution",
   "license": "MIT",
@@ -17,7 +17,9 @@
   "devDependencies": {
     "@fontsource/alfa-slab-one": "^6.0.0",
     "@fontsource/baloo-2": "^6.0.0",
+    "@fontsource/be-vietnam-pro": "^6.0.1",
     "@fontsource/bungee": "^6.0.1",
+    "@fontsource/ibm-plex-mono": "^6.0.1",
     "@fontsource/lexend": "^6.0.0",
     "@fontsource/lobster": "^6.0.1",
     "@fontsource/mali": "^6.0.1",

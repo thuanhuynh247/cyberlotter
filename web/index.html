@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Xổ Số Vui: Bingo, quay số, in vé</title>
+<meta name="claude:search" content="Trang giới thiệu Xổ Số Vui, ứng dụng Windows miễn phí của AT Solution để in thẻ và chơi Bingo kiểu Nhật, quay số trúng thưởng, in vé số cho trường học và công ty. Người xem chơi thử một ván Bingo ngay trên trang, xem thẻ mang tên đơn vị mình, tính thời gian một ván và tải ứng dụng.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Ứng dụng Windows miễn phí: in thẻ Bingo cho từng người, gọi số trên màn chiếu, dò giúp thẻ trúng. Có quay số trúng thưởng và in vé số cho trường học, công ty, hội đoàn.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Xổ Số Vui: Bingo kiểu Nhật cho trường học và công ty">
+<meta property="og:description" content="In thẻ, gọi số trên màn chiếu, dò thẻ trúng. Miễn phí, chạy trên Windows. Chơi thử một ván ngay trên trang.">
+<meta property="og:image" content="https://raw.githubusercontent.com/thuanhuynh247/cyberlotter/main/web/img/chia-se.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="vi_VN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B2238">
+<link rel="icon" href="img/bieutuong.webp">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Xổ Số Vui","operatingSystem":"Windows 10, Windows 11","applicationCategory":"EntertainmentApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"VND"},"publisher":{"@type":"Organization","name":"AT Solution"},"downloadUrl":"https://github.com/thuanhuynh247/cyberlotter/releases/latest/download/Xo-So-Vui-Cai-dat.exe"}</script>
+</head>
+<body>
+<a class="bo-qua" href="#choi">Tới phần chơi thử</a>
+<header class="dau">
+  <a class="ten" href="#dau-trang"><img src="img/bieutuong.webp" alt="" width="36" height="36">Xổ Số Vui</a>
+  <nav aria-label="Mục trên trang"><a href="#cach-choi">Cách chơi</a><a href="#mau-the">Mẫu thẻ</a><a href="#thoi-gian">Thời gian</a><a href="#quay-so">Quay số</a><a href="#hoi-dap">Hỏi đáp</a></nav>
+  <a class="nut chinh" href="#tai">Tải miễn phí</a>
+</header>
+
+<main id="dau-trang">
+<section class="mo">
+  <div class="troi" aria-hidden="true"></div>
+  <div class="gioi">
+    <div class="chu">
+      <p class="bong" aria-hidden="true"><img src="img/chu-b.webp" alt="" width="240" height="240"><img src="img/chu-i.webp" alt="" width="240" height="240"><img src="img/chu-n.webp" alt="" width="240" height="240"><img src="img/chu-g.webp" alt="" width="240" height="240"><img src="img/chu-o.webp" alt="" width="240" height="240"></p>
+      <h1>Bingo kiểu Nhật cho trường&nbsp;học và công&nbsp;ty</h1>
+      <p class="dan">Xổ Số Vui in cho mỗi người một tấm thẻ, gọi số trên màn chiếu và dò giúp thẻ nào trúng thật. Có một máy tính Windows và một máy in là mở hội được.</p>
+      <p class="hang"><a class="nut chinh to" data-tai href="https://github.com/thuanhuynh247/cyberlotter/releases/latest/download/Xo-So-Vui-Cai-dat.exe">Tải cho Windows</a><button class="nut vien to" type="button" data-gui>Gửi link sang máy tính</button></p>
+      <p class="nho">Miễn phí, không cần tài khoản. Windows 10 và 11.</p>
+    </div>
+    <div class="ban" id="choi" aria-label="Chơi thử một ván Bingo">
+      <div class="long"><canvas id="long" width="440" height="300" aria-hidden="true"></canvas></div>
+      <div class="vua" id="vua"><p>Bấm <b>Gọi số</b> để bắt đầu</p></div>
+      <div class="the" id="the"></div>
+      <div class="dk">
+        <p class="noi" id="noi" aria-live="polite">Trong phòng có 40 thẻ, bạn giữ một thẻ. Thử xem ai Bingo trước.</p>
+        <div class="hang"><button class="nut do to" id="goi" type="button">Gọi số</button><button class="nut vien to" id="tu" type="button" aria-pressed="false">Tự gọi</button></div>
+        <dl><div id="o-reach"><dt>Reach</dt><dd id="nr">0</dd></div><div id="o-bingo"><dt>Bingo</dt><dd id="nb">0</dd></div><div><dt>Số thứ</dt><dd id="ns">0</dd></div></dl>
+      </div>
+    </div>
+  </div>
+  <div class="bang" id="bang" aria-hidden="true"></div>
+</section>
+
+<section class="phan" id="cach-choi">
+  <h2>Từ lúc phát thẻ tới lúc trao quà</h2>
+  <div class="buoc">
+   <div class="cot">
+    <article><img src="img/man-in-the.webp" srcset="img/man-in-the-nho.webp 800w, img/man-in-the.webp 1600w" sizes="(max-width:900px) 100vw, 460px" width="1600" height="900" alt="Trang In thẻ: xem trước thẻ, chọn mẫu, số thẻ mỗi tờ A4" loading="lazy">
+      <div><h3>In thẻ</h3><p>Mỗi thẻ một bộ số khác nhau, in 2, 4 hoặc 6 thẻ trên tờ A4. Dán danh sách từ Excel thì tên từng người nằm sẵn trên thẻ.</p></div></article>
+    <article><img src="img/man-kiem-the.webp" srcset="img/man-kiem-the-nho.webp 800w, img/man-kiem-the.webp 1600w" sizes="(max-width:900px) 100vw, 460px" width="1600" height="900" alt="Hộp Kiểm thẻ báo Đúng Bingo, chỉ ra cột trúng và các phần quà còn lại" loading="lazy">
+      <div><h3>Kiểm thẻ, trao quà</h3><p>Có người hô Bingo thì gõ số in ở góc thẻ. App chỉ ra hàng trúng, hoặc số còn thiếu nếu hô nhầm. Quà trao món lớn trước, món nhỏ trước, tự chọn hoặc bốc thăm.</p></div></article>
+   </div>
+   <div class="cot rong">
+    <article class="lon"><img src="img/man-goi-so.webp" srcset="img/man-goi-so-nho.webp 800w, img/man-goi-so.webp 1600w" sizes="(max-width:900px) 100vw, 760px" width="1600" height="900" alt="Màn chiếu Bingo: lồng quay, quả bóng số vừa gọi, số thẻ đang Reach và bảng 75 số" loading="lazy">
+      <div><h3>Gọi số</h3><p>Bấm phím cách, lồng quay chạy và bóng hiện ra. Cả phòng thấy bao nhiêu thẻ đang Reach, tức là chỉ còn thiếu một số. Theo lệ ở Nhật, người đang Reach đứng lên.</p></div></article>
+  <div class="giay">
+    <div class="to"><img src="img/kich-ban.webp" width="662" height="936" alt="Trang kịch bản dẫn trò Bingo" loading="lazy"><img src="img/bien-ban.webp" width="662" height="936" alt="Trang biên bản trao quà Bingo" loading="lazy"></div>
+    <div><h3>Người dẫn trò có sẵn lời để đọc</h3><p>App in ra kịch bản một trang theo đúng số thẻ, luật và danh sách quà của bạn: lời mở đầu, câu gọi người Reach, cách xử lý khi nhiều người Bingo cùng lúc. Xong hội thì in biên bản trao quà có chỗ ký, kèm đủ các số đã gọi theo thứ tự.</p></div>
+  </div>
+   </div>
+  </div>
+</section>
+
+<section class="phan mau" id="mau-the">
+  <h2>Thẻ mang tên đơn vị của bạn</h2>
+  <form class="o-ten" id="o-ten"><label for="dv">Đơn vị<input id="dv" maxlength="60" value="Trường Tiểu học Hoa Mai" autocomplete="organization"></label><label for="nd">Tên buổi vui<input id="nd" maxlength="40" value="Bingo vui xuân"></label><label for="co">Cỡ thẻ<select id="co"><option value="5">5 × 5, 75 số</option><option value="3">3 × 3 cho các bé</option></select></label></form>
+  <div class="day" id="day" tabindex="0" aria-label="Năm mẫu thẻ"></div>
+  <p class="chan">Đổi chữ ở trên để xem thẻ của bạn. Mẫu Ít mực dành cho máy in văn phòng. <a href="https://github.com/thuanhuynh247/cyberlotter/releases/latest/download/Mau-the-Bingo.pdf">Xem tệp PDF thẻ mẫu</a> đúng khổ in.</p>
+</section>
+
+<section class="phan gio" id="thoi-gian">
+  <div>
+    <h2>Tính trước một ván mất bao lâu</h2>
+    <form id="tinh"><label for="nguoi">Số người chơi<output id="v-nguoi">100</output></label><input type="range" id="nguoi" min="10" max="500" step="10" value="100"><label for="qua">Số phần quà<output id="v-qua">20</output></label><input type="range" id="qua" min="1" max="60" value="20">
+      <fieldset><legend>Bingo khi đủ</legend><label><input type="radio" name="luat" value="1" checked><span>Một hàng</span></label><label><input type="radio" name="luat" value="2"><span>Hai hàng</span></label><label><input type="radio" name="luat" value="kin"><span>Kín thẻ</span></label></fieldset></form>
+  </div>
+  <div class="ket">
+    <p class="so"><b id="k-phut">24</b> phút</p>
+    <div class="truc" id="truc" role="img"></div>
+    <p class="khoa" aria-hidden="true"><i class="a"></i>Chưa ai Bingo<i class="b"></i>Đang trao quà<i></i>Không cần gọi tới</p>
+    <p id="k-chu"></p>
+    <p class="nho">Trang này chơi thử nhiều lần trên bộ thẻ thật rồi lấy mức thường gặp, giống cách app tính. Quy ước 30 giây cho mỗi số và 20 giây cho mỗi lần trao quà.</p>
+  </div>
+</section>
+
+<section class="phan xo" id="quay-so">
+  <div class="dau-xo"><h2>Quay số và in vé nằm chung trong app</h2><p>Hội xuân bán vé gây quỹ, tất niên quay thưởng nhân viên: in vé có cuống, bày giải lên sân khấu, trúng số nào hiện tên người đó. 16 mẫu vé, dùng được ảnh nền và logo riêng.</p></div>
+  <div class="hai"><img src="img/man-bay-giai.webp" srcset="img/man-bay-giai-nho.webp 800w, img/man-bay-giai.webp 1600w" sizes="(max-width:900px) 100vw, 600px" width="1600" height="900" alt="Sân khấu bày giải: xe máy, tủ lạnh, máy giặt, điện thoại trên bục" loading="lazy"><img src="img/man-quay-so.webp" srcset="img/man-quay-so-nho.webp 800w, img/man-quay-so.webp 1600w" sizes="(max-width:900px) 100vw, 600px" width="1600" height="900" alt="Quay số trúng xe máy, hiện số vé và tên người trúng" loading="lazy"></div>
+  <div class="ve" id="ve" tabindex="0" aria-label="Vài mẫu vé số"></div>
+</section>
+
+<section class="phan tai" id="tai">
+  <div>
+    <h2>Tải về, mở lên là dùng</h2>
+    <p>Ứng dụng chạy trên máy tính Windows 10 và 11, bản 64-bit. Đang xem bằng điện thoại thì gửi link sang máy tính rồi tải ở đó.</p>
+    <div class="nut-tai"><a class="nut chinh to" data-tai href="https://github.com/thuanhuynh247/cyberlotter/releases/latest/download/Xo-So-Vui-Cai-dat.exe">Bộ cài đặt<small>121 MB, có lối tắt ngoài màn hình</small></a><a class="nut vien to" data-tai href="https://github.com/thuanhuynh247/cyberlotter/releases/latest/download/Xo-So-Vui-Chay-ngay.exe">Bản chạy ngay<small>110 MB, chép vào USB là chạy</small></a></div>
+    <p class="hang"><button class="nut chu-nut" type="button" data-gui>Chép link trang này</button><a href="https://github.com/thuanhuynh247/cyberlotter/releases/latest">Mọi tệp của bản mới nhất</a></p>
+  </div>
+  <div class="canh"><h3>Windows hiện bảng cảnh báo xanh?</h3><p>Ứng dụng chưa có chữ ký số nên Windows hỏi lại một lần. Bấm <b>More info</b> (Thông tin thêm), rồi bấm <b>Run anyway</b> (Vẫn chạy).</p><p>Mã nguồn mở công khai trên <a href="https://github.com/thuanhuynh247/cyberlotter">GitHub</a>, ai cũng kiểm tra được.</p></div>
+</section>
+
+<section class="phan hoi" id="hoi-dap">
+  <h2>Hỏi đáp</h2>
+  <div>
+    <details open><summary>Lúc chơi có cần mạng không?</summary><p>Không. App chỉ dùng mạng khi bạn bấm tìm ảnh phần thưởng. Hội trường không có mạng vẫn chơi bình thường.</p></details>
+    <details><summary>Danh sách tên có bị gửi đi đâu không?</summary><p>Không. Chương trình, danh sách và ảnh chỉ nằm trên máy của bạn, và trong tệp khi bạn lưu ra để chép sang máy khác.</p></details>
+    <details><summary>Chơi được bao nhiêu người?</summary><p>Mỗi chương trình tối đa 10.000 thẻ. Đông người thì nên tăng số phần quà, khoảng một phần quà cho ba tới năm người.</p></details>
+    <details><summary>Nhiều người Bingo cùng một số thì sao?</summary><p>Ở Nhật hay cho oẳn tù tì để chọn thứ tự. App cũng có nút xếp thứ tự ngẫu nhiên.</p></details>
+    <details><summary>In thiếu hoặc mất thẻ thì in lại được không?</summary><p>Được. Mỗi số thẻ luôn ra đúng một bộ số, in lại lúc nào cũng giống thẻ cũ.</p></details>
+    <details><summary>Có nên bán thẻ Bingo không?</summary><p>Nên phát miễn phí. Chơi lô tô hay Bingo ăn tiền có thể bị xem là đánh bạc. Muốn bán để gây quỹ thì hỏi chính quyền địa phương trước.</p></details>
+  </div>
+</section>
+</main>
+
+<footer class="cuoi"><p class="logo"><img src="img/at-solution-ngang.svg" alt="AT Solution" width="198" height="36"></p><p>Xổ Số Vui là ứng dụng miễn phí của AT Solution. Ý tưởng bắt nguồn từ CyberLotter, phần mềm in vé số viết ở Huế khoảng năm 2007 cho một trường tiểu học.</p><p><a href="https://github.com/thuanhuynh247/cyberlotter/issues">Góp ý, báo lỗi</a><a href="https://github.com/thuanhuynh247/cyberlotter">Mã nguồn</a></p></footer>
+<div class="bao" id="bao" role="status" aria-live="polite"></div>
+<script type="module" src="site.js"></script>
+</body>
+</html>

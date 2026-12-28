@@ -35,6 +35,7 @@ Chép vào USB, bấm đúp là chạy, không cần cài.
 - Người hô Bingo mang thẻ lên, gõ số thẻ: app báo đúng hay còn thiếu số nào, rồi trao quà. Quà trao lớn trước, nhỏ trước, tự chọn hoặc bốc thăm.
 - Ước lượng thời gian chơi, kịch bản một trang cho người dẫn trò, biên bản trao quà có danh sách số đã gọi.
 - Thẻ Bingo không in giá vì trò này dành để phát miễn phí.
+- Bản 3.1.1: khi chiếu toàn màn hình, tên người trúng quay số không còn bị nút bấm che.
 - Sửa lỗi: chữ vàng trên vé Lụa đỏ, Lụa xanh có lúc mất màu ở màn xem trước (bản in không bị).
 
 ## Từ bản 3.0
