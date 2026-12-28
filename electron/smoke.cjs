@@ -48,6 +48,7 @@ module.exports = async ({ chinh, taoPdf, thuMuc, dsChuongTrinh, kemAnh, docBoVe,
   await cho(`[...document.querySelectorAll('#san img')].filter(i=>i.getAttribute('src')&&!i.closest('[hidden]')).every(i=>i.complete&&i.naturalWidth)`, 'mọi hình sân khấu');
   await nghi(5200); await chup('6-bay-giai');
   await bam('#t-in'); await nghi(500); await chup('7-in-ve');
+  { const t = await js(`(()=>{const m=new Map(),r=new Set();for(const e of document.querySelectorAll('[id]')){const g=e.closest('svg')||e;if(m.has(e.id)&&m.get(e.id)!==g)r.add(e.id);m.set(e.id,g)}return [...r].join(' ')})()`); dung(!t, `không mã hình nào trùng nhau giữa các vé ${t}`); }
   await nghi(500);
   let tt = luuRa();
   dung(tt.ve.mau === 'nhungdo' && tt.ve.donGia === 2000 && tt.giai.length === 9 && tt.giai.at(-1).ten === 'Xe máy tay ga', 'tự lưu xuống máy');
@@ -72,7 +73,7 @@ module.exports = async ({ chinh, taoPdf, thuMuc, dsChuongTrinh, kemAnh, docBoVe,
   await bam('#ha-san [data-k=noicom]'); await bam('#ha-xong'); // trả lại hình có sẵn để ảnh chụp giới thiệu cho đẹp
   await js(`document.getElementById('san').dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:${tep(anhThu[0], 'image/jpeg')}}))`);
   await cho(`document.getElementById('san').classList.contains('rieng')&&document.getElementById('phong-anh').naturalWidth===1600`, 'nền công ty'); await nghi(700); await chup('10-nen-rieng');
-  await bam('#t-in'); await js(`document.querySelector('.than').dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:${tep(anhThu[0], 'image/jpeg')}}))`);
+  await bam('#t-in'); await js(`document.getElementById('than-ve').dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:${tep(anhThu[0], 'image/jpeg')}}))`);
   await cho(`document.querySelector('#cac-mau [data-v=anhcongty]').getAttribute('aria-checked')==='true'`, 'vé nền công ty'); await nghi(700); await chup('11-ve-nen-rieng');
   // lưu ra tệp rồi mở lại: ảnh đi kèm
   tt = luuRa(); const goi = path.join(thuMuc, 'thu.xosovui'); fs.writeFileSync(goi, kemAnh(tt));
@@ -113,5 +114,43 @@ module.exports = async ({ chinh, taoPdf, thuMuc, dsChuongTrinh, kemAnh, docBoVe,
   await js(`document.querySelector('.the-ct.dang [data-v=nhanban]').click()`); await cho(`!document.getElementById('m-in').hidden`, 'nhân bản'); await nghi(600);
   dung(luuRa().ketQua.length === 0 && luuRa().giai.length === 9 && dsChuongTrinh().length === 6, 'nhân bản giữ giải, bỏ kết quả');
   await bam('#gioi-thieu'); await cho(`document.getElementById('hop').open&&document.querySelector('.qr img').naturalWidth>0`, 'mã QR chia sẻ'); await chup('18-chia-se');
+  await js(`document.getElementById('hop').close()`);
+
+  // ---------- Bingo kiểu Nhật: tạo, in thẻ, gọi số tới khi có người trúng, kiểm thẻ, trao quà ----------
+  await bam('#t-nha'); await nghi(250); await bam('#tao-bingo'); await bam('#dip [data-v=tatnien]'); await nhap('tao-donvi', 'Công ty Hoa Mai'); await nhap('tao-so', '60'); await nghi(300); await chup('19-tao-bingo');
+  await bam('#tao-xong'); await cho(`document.body.dataset.choi==='bingo'&&!document.getElementById('m-in').hidden&&document.querySelector('#bg-the svg')`, 'tạo Bingo'); await nghi(400);
+  dung(luuRa().choi === 'bingo' && luuRa().ve.tuSo === 1 && luuRa().ve.soLuong === 60 && luuRa().san.nen === 'nhat', 'chương trình Bingo 60 thẻ');
+  await bam('#t-nguoi'); await nhap('ds-nguoi', Array.from({ length: 60 }, (_, i) => `${HO[i % 8]} ${i % 2 ? 'Thị' : 'Văn'} ${TEN[(i * 7) % 10]}\t${BP[i % 4]}`).join('\n')); await bam('#nhan-ds'); await nghi(400); await bam('#t-in'); await nghi(500); await chup('20-in-the');
+  dung(await js(`document.querySelectorAll('#bg-mau button').length===5&&document.querySelector('#bg-the svg').getAttribute('aria-label')==='Thẻ số 001'`), 'năm mẫu thẻ, xem trước thẻ 001');
+  let b = luuRa(); const inThe = (them, van = [1]) => taoPdf({ loai: 'the', tt: { ...b, bingo: { ...b.bingo, ...them } }, van });
+  { const p4 = await inThe({}), p6 = await inThe({ moiTo: 6, mau: 'mattroi', soVan: 2 }, [1, 2]), p2 = await inThe({ moiTo: 2, mau: 'anhdao' }); fs.writeFileSync(path.join(thuMuc, 'the-bingo.pdf'), p4); fs.writeFileSync(path.join(thuMuc, 'the-bingo-6.pdf'), p6); fs.writeFileSync(path.join(thuMuc, 'the-bingo-2.pdf'), p2); dung(dem(p4) === 15 && dem(p6) === 20 && dem(p2) === 30, `PDF 60 thẻ: ${dem(p4)} tờ loại 4, ${dem(p6)} tờ loại 6 hai ván, ${dem(p2)} tờ loại 2 (${(p4.length / 1e6).toFixed(1)} MB)`); }
+  await bam('#t-quay'); await nghi(2600); await chup('21-bay-qua');
+  await bam('#ve-bay'); await cho(`document.querySelector('#bg-long').width>300`, 'nạp lồng quay'); await nghi(1500); await chup('22-truoc-khi-goi');
+  dung(await js(`document.querySelectorAll('#bg-bangso b').length===75`), 'bảng 75 số');
+  const goiSo = async (giua) => { const n = luuRa().bingo.ra.length; await bam('#bg-goi'); if (giua) { await nghi(1000); await chup(giua); } await cho(`document.querySelectorAll('#bg-bangso b.co').length===${n + 1}`, 'bóng ra'); const so = luuRa().bingo.ra.at(-1).so, hien = +(await js(`document.querySelector('#bg-giua .bi b').textContent`)); if (hien !== so) throw new Error(`Bóng hiện ${hien}, máy ghi ${so}`); };
+  const dem2 = (i) => js(`+document.getElementById(${JSON.stringify(i)}).textContent`);
+  let daReach = false, luot = 0;
+  while (!(await dem2('bg-nb')) && luot < 75) { await goiSo(luot === 0 ? '23-dang-quay-long' : ''); luot++; if (luot === 5) { await nghi(500); await chup('24-dang-choi'); } if (!daReach && await dem2('bg-nr')) { daReach = true; await nghi(500); await chup('25-reach'); } }
+  await nghi(700); await chup('26-bingo'); dung(daReach && luot > 3, `Reach trước, Bingo đầu tiên ở số thứ ${luot}`);
+  b = luuRa(); const soat = () => js(`import('app://cyberlotter/js/bingo.js').then(async(B)=>{const C=await import('app://cyberlotter/js/core.js');return B.soat(C.lamSach(${JSON.stringify(luuRa())}))})`);
+  let s = await soat(); dung(s.bingo.length === await dem2('bg-nb') && s.reach.length === await dem2('bg-nr'), `số đếm trên sân khấu khớp: ${s.reach.length} Reach, ${s.bingo.length} Bingo`);
+  await nghi(2600); await bam('#bg-kiem'); await cho(`document.getElementById('hop-bg').open`, 'hộp kiểm thẻ');
+  const kiem = async (n) => { await nhap('bk-so', String(n)); await js(`document.getElementById('bk-tim').requestSubmit()`); await nghi(250); return js(`document.querySelector('.bk-kq').textContent`); };
+  dung(await kiem(s.reach[0] || Array.from({ length: 60 }, (_, i) => i + 1).find((i) => !s.bingo.includes(i))) === 'Chưa Bingo', 'thẻ chưa đủ hàng báo chưa Bingo'); await chup('27-chua-bingo'); dung(await kiem(999) === 'Không có thẻ này', 'thẻ lạ');
+  dung(await kiem(s.bingo[0]) === 'Đúng Bingo', 'thẻ trúng báo đúng Bingo'); await chup('28-dung-bingo');
+  dung(await js(`document.querySelector('#bk-qua [aria-pressed=true]').textContent.startsWith('Xe máy')`), 'người đầu tiên nhận món lớn nhất'); await bam('#bk-trao'); await nghi(1300); await chup('29-trao-qua');
+  dung(luuRa().bingo.trao.length === 1 && luuRa().bingo.trao[0].so === s.bingo[0] && luuRa().bingo.trao[0].ten.length > 5, `trao cho ${luuRa().bingo.trao[0].ten}`);
+  await bam('#bg-cach [data-v=boc]'); // chuyển sang bốc thăm, chơi tiếp tới người kế
+  while (!(await dem2('bg-nb')) && luot < 75) { await goiSo(); luot++; }
+  await nghi(3300); s = await soat(); await bam('#bg-kiem'); dung(await kiem(s.bingo[0]) === 'Đúng Bingo', 'người trúng kế tiếp'); await bam('#bk-boc'); await cho(`document.getElementById('bk-boc').hidden&&!document.getElementById('bk-trao').disabled`, 'bốc thăm quà'); await chup('30-boc-tham'); await bam('#bk-trao'); await nghi(500);
+  dung(luuRa().bingo.trao.length === 2, 'trao phần thứ hai');
+  { const t = luuRa(), p = await taoPdf({ loai: 'bienban', tt: t }), k = await taoPdf({ loai: 'kichban', tt: t }); fs.writeFileSync(path.join(thuMuc, 'bien-ban-bingo.pdf'), p); fs.writeFileSync(path.join(thuMuc, 'kich-ban.pdf'), k); dung(dem(p) === 1 && dem(k) === 1, 'biên bản và kịch bản mỗi thứ một trang'); }
+  await bam('#bg-vanmoi'); await cho(`document.getElementById('hop').open`, 'hỏi sang ván'); await js(`document.querySelector('#hop button[value=ok]').click()`); await nghi(500);
+  dung(luuRa().bingo.van === 2 && luuRa().bingo.ra.length === 0 && luuRa().bingo.trao.length === 2 && await js(`document.querySelectorAll('#bg-bangso b.co').length===0`), 'sang ván 2, giữ quà đã trao');
+  await bam('#t-nha'); await nghi(500); await js(`document.querySelector('[data-dv=""]')?.click()`); await cho(`document.querySelectorAll('.the-ct').length===7`, 'bảy chương trình'); await nghi(400); await chup('31-chuong-trinh');
+  // chương trình quay số vẫn mở đúng màn quay số sau khi vừa chơi Bingo
+  await js(`document.querySelectorAll('.the-ct')[1].querySelector('.mo').click()`); await cho(`document.body.dataset.choi==='quay'`, 'quay lại chương trình quay số'); dung(await js(`document.getElementById('t-in').textContent==='In vé'&&document.querySelector('#ve svg')!==null`), 'giao diện trả về quay số');
+  await bam('#cachchoi [data-v=bingo]'); await nghi(400); { const t = luuRa(); dung(t.ketQua.length || (t.choi === 'bingo' && t.ve.tuSo === 1), 'đổi quay số sang Bingo ngay trong trang In vé'); }
+  { const t = Date.now(), lon = luuRa(); lon.choi = 'bingo'; lon.ve.soLuong = 1000; const p = await taoPdf({ loai: 'the', tt: lon, van: [1] }); dung(dem(p) === 250, `PDF 1000 thẻ có 250 tờ, dựng trong ${((Date.now() - t) / 1000).toFixed(1)} giây, ${(p.length / 1e6).toFixed(1)} MB`); }
   console.log('SMOKE_OK', process.platform, process.versions.electron);
 };

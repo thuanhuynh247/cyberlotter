@@ -1,6 +1,6 @@
 # Xổ Số Vui
 
-In vé số và quay số trúng thưởng cho trường học, công ty, hội đoàn. Miễn phí, của **AT Solution**. Chạy trên Windows 10/11 (64-bit).
+In vé số, quay số trúng thưởng và chơi Bingo kiểu Nhật cho trường học, công ty, hội đoàn. Miễn phí, của **AT Solution**. Chạy trên Windows 10/11 (64-bit).
 
 **[Vào trang tải](https://github.com/thuanhuynh247/cyberlotter/releases/latest)** hoặc tải thẳng: [bộ cài đặt](https://github.com/thuanhuynh247/cyberlotter/releases/latest/download/Xo-So-Vui-Cai-dat.exe), [bản chạy ngay](https://github.com/thuanhuynh247/cyberlotter/releases/latest/download/Xo-So-Vui-Chay-ngay.exe).
 
@@ -10,6 +10,8 @@ In vé số và quay số trúng thưởng cho trường học, công ty, hội 
 
 ![Tên người trúng hiện ngay khi quay](https://github.com/thuanhuynh247/cyberlotter/releases/latest/download/Anh-3-trung-giai.png)
 
+![Bingo kiểu Nhật](https://github.com/thuanhuynh247/cyberlotter/releases/latest/download/Anh-6-bingo.png)
+
 ## Dùng thế nào
 
 1. **Chương trình.** Bấm **Tạo chương trình**, chọn dịp, ghi tên đơn vị. Mẫu vé, giải thưởng và sân khấu điền sẵn, sửa lại được hết. Làm cho nhiều trường, nhiều công ty thì mỗi nơi một chương trình; đơn vị đã làm lần trước được lấy lại logo và ảnh nền.
@@ -17,7 +19,20 @@ In vé số và quay số trúng thưởng cho trường học, công ty, hội 
 3. **In vé.** 16 mẫu, 4 đến 10 vé mỗi tờ A4. **In thử một tờ** để xem lề, vé thử ghi "IN THỬ" nên không lẫn với vé thật. Mẫu **Ảnh của bạn** dùng nền do đơn vị chuẩn bị. Chọn **Cắt cả xấp rồi chồng lại** thì cắt một lượt, chồng các xấp theo thứ tự là vé tự liền số.
 4. **Quay số.** Dán danh sách giải kiểu `02 Máy giặt`, hình minh họa tự chọn. Bấm **Chiếu toàn màn hình** (F11), bấm vào món quà để quay. Phím cách để quay, phím **B** đổi giữa màn bày giải và màn quay. Người trúng vắng mặt thì bấm vào số để quay lại giải đó. Xong thì in biên bản có đối chiếu số vé, tiền phải thu và chỗ ký.
 
-Số trúng lấy từ bộ sinh số ngẫu nhiên mật mã của hệ điều hành, mọi vé có cơ hội như nhau. Kết quả được ghi xuống máy trước khi bánh số dừng.
+## Bingo kiểu Nhật
+
+Bấm **Chơi Bingo** ở trang đầu, chọn dịp, ghi số người. App đổi trang **In vé** thành **In thẻ**, trang **Quay số** thành **Bingo**.
+
+1. **In thẻ.** 5 mẫu, 2, 4 hoặc 6 thẻ mỗi tờ A4. Thẻ 5 × 5 dùng 75 số như ở Nhật, thẻ 3 × 3 dùng 30 số cho các bé. Chơi nhiều ván thì mỗi ván một bộ thẻ, mỗi người giữ cùng một số thẻ.
+2. **Luật.** Bingo khi đủ một hàng, hai hàng hoặc kín thẻ. App chơi thử nhiều lần trên chính bộ thẻ đó để ước lượng bao lâu thì trao hết quà. **Lưu kịch bản cho người dẫn trò** ra một trang lời dẫn.
+3. **Chơi.** Phím cách gọi số, **K** kiểm thẻ, **B** bày quà. Còn thiếu một số là Reach, người chơi đứng lên. Đủ hàng thì hô Bingo, mang thẻ lên để kiểm rồi nhận quà. Mỗi thẻ nhận một phần trong một ván. Nhiều người Bingo cùng lúc thì oẳn tù tì hoặc để app xếp thứ tự.
+4. **Thẻ còn dư** ghi vào ô **Thẻ chưa phát** để app không đếm nhầm.
+
+Thẻ được tính ra từ mã của chương trình và số thẻ, nên in lại lúc nào cũng ra đúng thẻ cũ.
+
+## Số ngẫu nhiên
+
+Số trúng lấy từ bộ sinh số ngẫu nhiên mật mã của hệ điều hành, mọi vé có cơ hội như nhau. Số gọi trong Bingo cũng vậy. Kết quả được ghi xuống máy trước khi bánh số dừng hoặc bóng hiện ra.
 
 ## Dữ liệu và mạng
 

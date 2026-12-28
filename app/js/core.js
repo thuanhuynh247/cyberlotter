@@ -1,4 +1,5 @@
 // Phần tính toán thuần: số vé, xếp tờ A4, vé chưa bán, quay số. Không đụng tới giao diện.
+import { bingoMoi, lamSachBingo } from './bingo.js';
 
 const CAN = ['Canh', 'Tân', 'Nhâm', 'Quý', 'Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ'];
 const CHI = ['Thân', 'Dậu', 'Tuất', 'Hợi', 'Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi'];
@@ -44,7 +45,8 @@ export const giaiMacDinh = () => [
 ];
 
 export const sanKhauMoi = () => ({ nen: 'do', anhNen: '', toi: 10, bay: true, tieuDe: true, ghiCong: true });
-export const trangThaiMoi = (d) => ({ phienBan: 4, ve: boVeMoi(d), giai: giaiMacDinh(), chuaBan: '', ketQua: [], san: sanKhauMoi(), nguoi: [], chiCoTen: false, inTen: true });
+export const trangThaiMoi = (d) => ({ phienBan: 5, choi: 'quay', ve: boVeMoi(d), giai: giaiMacDinh(), chuaBan: '', ketQua: [], san: sanKhauMoi(), nguoi: [], chiCoTen: false, inTen: true, bingo: bingoMoi() });
+export const laBingo = (tt) => tt.choi === 'bingo';
 
 // Tham chiếu ảnh: 'san:xemay' là hình có sẵn, 'anh:<sha>.png' là ảnh người dùng đưa vào
 export const MAU_ANH = /^anh:[a-f0-9]{32}\.(png|jpg|webp)$/;
@@ -79,13 +81,13 @@ export function lamSach(tho, d) {
     id: chuoi(g?.id, 40).replace(/[^\w-]/g, '') || `g${i}`, ten: chuoi(g?.ten, 60), soLuong: soNguyen(g?.soLuong, 1, 500, 1), hienVat: chuoi(g?.hienVat, 100), anh: refAnh(g?.anh), nguon: chuoi(g?.nguon, 160),
   }));
   const s = tho.san && typeof tho.san === 'object' ? tho.san : {};
-  const san = { nen: ['do', 'xanh', 'hoi', 'anh'].includes(s.nen) ? s.nen : 'do', anhNen: refRieng(s.anhNen), toi: thuc(s.toi, 0, 90, 10), bay: s.bay !== false, tieuDe: s.tieuDe !== false, ghiCong: s.ghiCong !== false };
+  const san = { nen: ['do', 'xanh', 'hoi', 'nhat', 'anh'].includes(s.nen) ? s.nen : 'do', anhNen: refRieng(s.anhNen), toi: thuc(s.toi, 0, 90, 10), bay: s.bay !== false, tieuDe: s.tieuDe !== false, ghiCong: s.ghiCong !== false };
   if (san.nen === 'anh' && !san.anhNen) san.nen = 'do';
   const ketQua = (Array.isArray(tho.ketQua) ? tho.ketQua : []).filter((k) => Number.isInteger(k?.so)).slice(0, SO_VE_TOI_DA).map((k) => ({
     giaiId: chuoi(k.giaiId, 40).replace(/[^\w-]/g, ''), ten: chuoi(k.ten, 170), so: k.so, luc: chuoi(k.luc, 40), vang: k.vang === true,
   }));
   const co = new Set(), nguoi = (Array.isArray(tho.nguoi) ? tho.nguoi : []).slice(0, SO_VE_TOI_DA).filter((x) => Array.isArray(x) && Number.isInteger(x[0]) && x[0] >= 0 && x[0] <= SO_LON_NHAT && !co.has(x[0]) && co.add(x[0])).map((x) => [x[0], chuoi(x[1], 80), chuoi(x[2], 80)]);
-  return { phienBan: 4, ve, giai: giai.length ? giai : goc.giai, chuaBan: chuoi(tho.chuaBan, 20000), ketQua, san, nguoi, chiCoTen: tho.chiCoTen === true, inTen: tho.inTen !== false };
+  return { phienBan: 5, choi: tho.choi === 'bingo' ? 'bingo' : 'quay', bingo: lamSachBingo(tho.bingo), ve, giai: giai.length ? giai : goc.giai, chuaBan: chuoi(tho.chuaBan, 20000), ketQua, san, nguoi, chiCoTen: tho.chiCoTen === true, inTen: tho.inTen !== false };
 }
 
 export const tien = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -140,7 +142,7 @@ export function docDaySo(text, ve) {
 }
 
 // ---- Quay số ----
-export const daTrung = (tt, giaiId) => tt.ketQua.filter((k) => k.giaiId === giaiId && !k.vang).length;
+export const daTrung = (tt, giaiId) => (laBingo(tt) ? tt.bingo.trao.filter((k) => k.giaiId === giaiId).length : tt.ketQua.filter((k) => k.giaiId === giaiId && !k.vang).length);
 export const giaiKeTiep = (tt) => tt.giai.find((g) => daTrung(tt, g.id) < g.soLuong) || null;
 
 // Số đã gọi tên (kể cả vắng mặt) không quay lại lần nữa.
@@ -177,7 +179,10 @@ export const nguoiCua = (tt, so) => { const x = tt.nguoi.find((k) => k[0] === so
 export const banDoNguoi = (tt) => new Map(tt.nguoi.filter((x) => x[1]).map((x) => [x[0], { ten: x[1], bp: x[2] }]));
 export const tenDu = (p) => (p ? [p.ten, p.bp].filter(Boolean).join(', ') : '');
 export const tongSuat = (tt) => tt.giai.reduce((t, g) => t + g.soLuong, 0);
-export const daQuay = (tt) => tt.ketQua.filter((k) => !k.vang).length;
+export const daQuay = (tt) => (laBingo(tt) ? tt.bingo.trao.length : tt.ketQua.filter((k) => !k.vang).length);
+/** Đã quay hoặc đã gọi số thì khóa số vé, danh sách và cỡ thẻ. */
+export const daChoi = (tt) => (laBingo(tt) ? tt.bingo.ra.length + tt.bingo.trao.length > 0 : tt.ketQua.length > 0);
+export const xoaKetQua = (tt) => { tt.ketQua = []; Object.assign(tt.bingo, { ra: [], cu: [], trao: [], van: 1 }); };
 
 const boDau = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().trim();
 /**

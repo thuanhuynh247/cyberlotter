@@ -266,5 +266,6 @@ let dem = 0;
 export function veSvg(ve, tiLe, chuoiSo, hinhGiai = [], nguoi = null) {
   const { rong, khuon, so } = dungVe(ve, tiLe, hinhGiai);
   const id = `than${++dem}`;
-  return `<svg viewBox="0 0 ${f(rong)} 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vé số ${thoat(chuoiSo)}">${khuon.replaceAll('"than"', `"${id}"`).replaceAll('#than)', `#${id})`)}${so(chuoiSo, nguoi)}</svg>`;
+  // mỗi vé một bộ mã riêng: trùng mã với vé ở màn đang ẩn thì chữ vàng và khung vàng mất màu
+  return `<svg viewBox="0 0 ${f(rong)} 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vé số ${thoat(chuoiSo)}">${`${khuon}${so(chuoiSo, nguoi)}`.replaceAll('"than"', `"${id}"`).replaceAll('#than)', `#${id})`).replaceAll('id="g-', `id="${id}g-`).replaceAll('url(#g-', `url(#${id}g-`)}</svg>`;
 }

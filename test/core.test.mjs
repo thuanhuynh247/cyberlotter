@@ -92,7 +92,8 @@ test('đối chiếu tiền bán vé', () => {
 });
 
 test('tệp hỏng hoặc bị sửa tay không làm hỏng ứng dụng', () => {
-  assert.deepEqual(C.lamSach(null, D), C.trangThaiMoi(D));
+  const boMa = (t) => { t.bingo.hat = ''; return t; }; // mã bộ thẻ bingo sinh ngẫu nhiên
+  assert.deepEqual(boMa(C.lamSach(null, D)), boMa(C.trangThaiMoi(D)));
   const t = C.lamSach({ ve: { donVi: 5, tuSo: '-9', soLuong: 1e9, moiTo: 7, logo: 'javascript:alert(1)', mau: 'x' }, giai: [{ id: '"><b>', ten: 'A', soLuong: 'zz' }], ketQua: [{ so: 'a' }, { so: 1001, giaiId: 'x' }] }, D);
   assert.equal(t.ve.donVi, ''); assert.equal(t.ve.soLuong, C.SO_VE_TOI_DA); assert.equal(t.ve.moiTo, 5); assert.equal(t.ve.logo, '');
   assert.equal(t.giai[0].id, 'b'); assert.equal(t.giai[0].soLuong, 1); assert.equal(t.ketQua.length, 1);

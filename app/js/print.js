@@ -1,5 +1,6 @@
 import { khoVe, soTo, soTrenTo, hienSo, soCuoi, tien, thongKe, docDaySo, LE, KHE } from './core.js';
 import { dungVe, napPhong, thoat } from './ticket.js';
+import { trangThe, bienBanBingo, kichBan } from './inbingo.js';
 
 // Dấu cắt nằm giữa khe hai vé, chỉ ở lề giấy nên không dính vào vé
 function dauCat(g) {
@@ -59,7 +60,7 @@ function bienBan(tt) {
 
 window.dungTrang = async (viec) => {
   await napPhong();
-  const { h, kho } = viec.loai === 'bienban' ? bienBan(viec.tt) : trangVe(viec.ve, viec.thu, viec.hinh || [], viec.nguoi || []);
+  const { h, kho } = viec.loai === 'bienban' ? (viec.tt.choi === 'bingo' ? bienBanBingo(viec.tt) : bienBan(viec.tt)) : viec.loai === 'the' ? trangThe(viec, dauCat) : viec.loai === 'kichban' ? kichBan(viec.tt) : trangVe(viec.ve, viec.thu, viec.hinh || [], viec.nguoi || []);
   const st = document.createElement('style');
   st.textContent = `@page{size:${kho};margin:0}`;
   document.head.append(st);

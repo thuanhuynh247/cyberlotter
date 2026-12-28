@@ -69,6 +69,9 @@ jobs:
           Copy-Item "$k\5-ten-nguoi-trung.png" release\Anh-3-trung-giai.png
           Copy-Item "$k\1-ve-truong.png" release\Anh-4-ve-truong-hoc.png
           Copy-Item "$k\2-san-ngay-hoi.png" release\Anh-5-ngay-hoi.png
+          Copy-Item "$k\24-dang-choi.png" release\Anh-6-bingo.png
+          Copy-Item "$k\28-dung-bingo.png" release\Anh-7-kiem-the.png
+          Copy-Item "$k\the-bingo.pdf" release\Mau-the-Bingo.pdf
       - id: ver
         shell: bash
         run: echo "v=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
@@ -83,4 +86,5 @@ jobs:
           files: |
             release/*.exe
             release/Anh-*.png
+            release/Mau-the-Bingo.pdf
           body_path: .github/trang-tai.md

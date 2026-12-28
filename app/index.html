@@ -27,8 +27,8 @@
     <img class="nha-hinh" src="img/bieutuong.webp" alt="">
     <div>
       <h1 class="vang-noi">Xổ Số Vui</h1>
-      <p>In vé và quay số trúng thưởng cho trường học, công ty, hội đoàn</p>
-      <div class="nut"><button class="chinh" id="tao-moi">Tạo chương trình</button><button class="phu" id="bo-mo" title="Ctrl+O">Mở tệp</button><button class="phu" id="chia-se">Chia sẻ ứng dụng</button></div>
+      <p>In vé, quay số trúng thưởng và chơi Bingo cho trường học, công ty, hội đoàn</p>
+      <div class="nut"><button class="chinh" id="tao-moi">Tạo chương trình</button><button class="phu" id="tao-bingo">Chơi Bingo</button><button class="phu" id="bo-mo" title="Ctrl+O">Mở tệp</button><button class="phu" id="chia-se">Chia sẻ ứng dụng</button></div>
     </div>
     <p class="nha-at"><img src="img/at-solution-ngang.svg" alt="AT Solution"></p>
   </section>
@@ -38,33 +38,35 @@
 <main class="man" id="m-nguoi" role="tabpanel" aria-labelledby="t-nguoi" hidden>
   <aside class="cuong giai">
     <h2><label for="ds-nguoi">Dán danh sách từ Excel</label></h2>
-    <p class="nhac">Bôi đen các cột họ tên, bộ phận hoặc lớp trong Excel, chép rồi dán vào đây. Có cột số vé thì app theo cột đó.</p>
+    <p class="nhac">Bôi đen các cột họ tên, bộ phận hoặc lớp trong Excel, chép rồi dán vào đây. Có cột <span data-bg="số thẻ">số vé</span> thì app theo cột đó.</p>
     <textarea id="ds-nguoi" rows="9" placeholder="Nguyễn Văn An&#9;Phòng Kế toán&#10;Lê Thị Bình&#9;Lớp 5A"></textarea>
     <p class="nhac" id="nhac-dan"></p>
-    <button class="chinh" id="nhan-ds">Gắn tên vào vé</button>
+    <button class="chinh" id="nhan-ds">Gắn tên vào <span data-bg="thẻ">vé</span></button>
     <h2>Cách dùng danh sách</h2>
-    <label class="o"><input type="checkbox" id="in-ten">In sẵn tên lên vé và cuống</label>
-    <label class="o"><input type="checkbox" id="chi-co-ten">Chỉ quay những vé đã có tên</label>
+    <label class="o"><input type="checkbox" id="in-ten"><span data-bg="In sẵn tên lên thẻ">In sẵn tên lên vé và cuống</span></label>
+    <label class="o"><input type="checkbox" id="chi-co-ten"><span data-bg="Chỉ tính những thẻ đã có tên">Chỉ quay những vé đã có tên</span></label>
     <p class="nhac" id="nhac-nguoi"></p>
     <button class="chu" id="xoa-nguoi" hidden>Xóa danh sách</button>
     <p class="nhac">Danh sách chỉ nằm trên máy này, và trong tệp khi bạn lưu chương trình ra.</p>
   </aside>
   <section class="than bang-nguoi">
-    <div class="hang"><input id="tim-nguoi" type="search" placeholder="Tìm theo tên, bộ phận hoặc số vé" aria-label="Tìm người"><span id="dem-nguoi"></span></div>
-    <div class="cuon"><table><thead><tr><th class="so">Số vé</th><th>Họ tên</th><th id="cot-bp">Bộ phận</th><th>Kết quả</th></tr></thead><tbody id="hang-nguoi"></tbody></table><p class="trong" id="trong-nguoi"></p></div>
+    <div class="hang"><input id="tim-nguoi" type="search" placeholder="Tìm theo tên, bộ phận hoặc số" aria-label="Tìm người"><span id="dem-nguoi"></span></div>
+    <div class="cuon"><table><thead><tr><th class="so" data-bg="Số thẻ">Số vé</th><th>Họ tên</th><th id="cot-bp">Bộ phận</th><th>Kết quả</th></tr></thead><tbody id="hang-nguoi"></tbody></table><p class="trong" id="trong-nguoi"></p></div>
   </section>
 </main>
 
 <main class="man" id="m-in" role="tabpanel" aria-labelledby="t-in" hidden>
   <form class="cuong" id="mau-nhap" autocomplete="off">
+    <span class="nhan" id="l-choi">Cách chơi</span>
+    <div class="chon" role="radiogroup" aria-labelledby="l-choi" id="cachchoi"><button type="button" role="radio" data-v="quay">Quay số</button><button type="button" role="radio" data-v="bingo">Bingo kiểu Nhật</button></div>
     <label for="donVi">Đơn vị</label>
     <input id="donVi" maxlength="120" placeholder="Tên trường, hội, lớp">
     <label for="noiDung">Nội dung</label>
     <input id="noiDung" maxlength="80">
     <label for="dongPhu">Dòng phụ</label>
     <input id="dongPhu" maxlength="80">
-    <label for="donGia">Đơn giá</label>
-    <div class="hang"><input id="donGia" class="so" inputmode="numeric" maxlength="11"><span>đồng</span></div>
+    <label for="donGia" class="chi-quay">Đơn giá</label>
+    <div class="hang chi-quay"><input id="donGia" class="so" inputmode="numeric" maxlength="11"><span>đồng</span></div>
     <label for="tuSo">In từ số</label>
     <div class="hang"><input id="tuSo" class="so" inputmode="numeric" maxlength="6"><label for="soLuong">Số lượng</label><input id="soLuong" class="so" inputmode="numeric" maxlength="6"></div>
     <p class="nhac" id="nhac-so" hidden></p>
@@ -74,15 +76,21 @@
     <div class="hang"><img id="logo-xem" alt="Logo trên vé" hidden><button type="button" class="phu" id="logo-chon">Chọn ảnh</button><button type="button" class="chu" id="logo-bo" hidden>Bỏ logo</button><input type="file" id="logo-tep" accept="image/png,image/jpeg,image/webp" hidden></div>
 
     <hr>
-    <span class="nhan">Cuống vé</span>
-    <div class="cot"><label class="o"><input type="checkbox" id="cuong">In cuống để giữ lại</label><label class="o"><input type="checkbox" id="dongTen">Có chỗ ghi tên người giữ vé</label></div>
+    <span class="nhan chi-quay">Cuống vé</span>
+    <div class="cot chi-quay"><label class="o"><input type="checkbox" id="cuong">In cuống để giữ lại</label><label class="o"><input type="checkbox" id="dongTen">Có chỗ ghi tên người giữ vé</label></div>
+    <span class="nhan chi-bingo" id="l-bgco">Cỡ thẻ</span>
+    <div class="chon chi-bingo" role="radiogroup" aria-labelledby="l-bgco" id="bg-co"></div>
+    <span class="nhan chi-bingo" id="l-bgvan">Số ván</span>
+    <div class="chon chi-bingo" role="radiogroup" aria-labelledby="l-bgvan" id="bg-soVan"></div>
+    <p class="nhac chi-bingo">Mỗi ván một bộ thẻ riêng, mỗi người giữ cùng một số thẻ qua các ván.</p>
     <span class="nhan" id="l-moito">Mỗi tờ A4</span>
-    <div class="chon" role="radiogroup" aria-labelledby="l-moito" id="moiTo"></div>
+    <div class="chon chi-quay" role="radiogroup" aria-labelledby="l-moito" id="moiTo"></div>
+    <div class="chon chi-bingo" role="radiogroup" aria-labelledby="l-moito" id="bg-moiTo"></div>
     <span class="nhan" id="l-thutu">Đánh số</span>
     <div class="thutu" role="radiogroup" aria-labelledby="l-thutu" id="xepChong"></div>
   </form>
 
-  <section class="than" aria-label="Xem trước">
+  <section class="than chi-quay" id="than-ve" aria-label="Xem trước">
     <div class="tap" id="tap"><div class="ve" id="ve"></div></div>
     <div class="lat"><output id="so-dau"></output><input type="range" id="lat" aria-label="Lật xem từng vé" min="0" step="1"><output id="so-cuoi"></output></div>
     <div class="loc-mau" role="tablist" aria-label="Nhóm mẫu vé" id="loc-mau"></div>
@@ -104,28 +112,60 @@
       </div>
     </div>
   </section>
+
+  <section class="than than-bg chi-bingo" aria-label="Xem trước thẻ Bingo">
+    <div class="bg-trai">
+      <div class="chon" role="radiogroup" aria-label="Xem thẻ của ván" id="bg-xemvan" hidden></div>
+      <div class="bg-the" id="bg-the"></div>
+      <div class="lat"><output id="bg-dau"></output><input type="range" id="bg-lat" aria-label="Lật xem từng thẻ" min="0" step="1"><output id="bg-cuoi"></output></div>
+    </div>
+    <div class="bg-phai">
+      <div class="bg-mau" role="radiogroup" aria-label="Mẫu thẻ" id="bg-mau"></div>
+      <div class="cac-to" id="bg-to"></div>
+      <div class="lenh">
+        <p id="bg-tomtat"></p>
+        <select id="bg-invan" aria-label="In ván nào" hidden></select>
+        <div class="nut"><button class="chinh" id="bg-in" title="Ctrl+P">In thẻ</button><button class="phu" id="bg-pdf">Lưu PDF</button></div>
+        <button class="chu" id="bg-thu">In thử một tờ</button>
+      </div>
+    </div>
+  </section>
 </main>
 
 <main class="man" id="m-quay" role="tabpanel" aria-labelledby="t-quay" hidden>
   <aside class="cuong giai">
+    <div class="bg-luat chi-bingo">
+      <h2>Bingo khi đủ</h2>
+      <div class="chon" role="radiogroup" aria-label="Bingo khi đủ" id="bg-thang"></div>
+      <h2>Trao quà</h2>
+      <div class="chon" role="radiogroup" aria-label="Cách trao quà" id="bg-cach"></div>
+      <p class="nhac" id="bg-nhactrao"></p>
+      <p class="bg-uoc" id="bg-uoc"></p>
+      <label class="o"><input type="checkbox" id="bg-reach">Hiện số thẻ đang Reach (thiếu một số)</label>
+      <label class="o"><input type="checkbox" id="bg-tugoi">App tự gọi thẻ trúng, không cần hô</label>
+      <button class="phu" id="bg-kichban">Lưu kịch bản cho người dẫn trò</button>
+    </div>
     <div class="dau-muc"><h2>Giải thưởng</h2><button class="nho" id="dan-ds">Dán danh sách</button><button class="nho" id="them-giai">Thêm giải</button></div>
-    <p class="nhac">Quay từ trên xuống. Bấm vào hình để đổi ảnh.</p>
+    <p class="nhac" data-bg="Món lớn nhất để cuối danh sách. Bấm vào hình để đổi ảnh.">Quay từ trên xuống. Bấm vào hình để đổi ảnh.</p>
     <div id="ds-giai"></div>
     <h2>Sân khấu</h2>
     <div class="nen-chon" role="radiogroup" aria-label="Nền sân khấu" id="nen-chon">
       <button role="radio" data-v="do"><img src="img/san-do-nho.jpg" alt="">Nhung đỏ</button>
-      <button role="radio" data-v="xanh"><img src="img/san-xanh-nho.jpg" alt="">Nhung xanh</button>
+      <button role="radio" data-v="xanh"><img src="img/san-xanh-nho.jpg" alt="">Xanh đêm</button>
       <button role="radio" data-v="hoi"><img src="img/san-hoi-nho.jpg" alt="">Ngày hội</button>
-      <button role="radio" data-v="anh"><img id="nen-rieng" alt=""><span>Ảnh của bạn</span></button>
+      <button role="radio" data-v="nhat"><img src="img/san-nhat-nho.jpg" alt="">Đêm hội</button>
+      <button role="radio" data-v="anh"><img id="nen-rieng" alt=""><span>Ảnh riêng</span></button>
     </div>
     <div id="nen-them" hidden><button class="phu" id="nen-doi">Đổi ảnh khác</button><label class="keo">Phủ tối<input type="range" id="nen-toi" min="0" max="90"></label></div>
     <label class="o"><input type="checkbox" id="san-bay">Bày các giải lên sân khấu lúc chờ</label>
     <label class="o"><input type="checkbox" id="san-tieude">Hiện logo, tên đơn vị và chương trình</label>
     <label class="o"><input type="checkbox" id="san-ghicong">Hiện tên Xổ Số Vui ở góc màn chờ</label>
-    <h2><label for="chuaBan">Vé chưa bán, không tham gia quay</label></h2>
+    <h2><label for="chuaBan" data-bg="Thẻ chưa phát, không tính Bingo">Vé chưa bán, không tham gia quay</label></h2>
     <textarea id="chuaBan" rows="2" placeholder="Ví dụ: 1005, 1010-1020"></textarea>
     <p class="nhac" id="nhac-ban"></p>
+    <div class="bg-datrao chi-bingo" id="bg-datrao"></div>
     <div class="nut bienban"><button class="phu" id="bb-in">In biên bản</button><button class="phu" id="bb-pdf">Lưu biên bản PDF</button></div>
+    <button class="chu chi-bingo" id="bg-vanmoi" hidden></button>
     <button class="chu" id="xoa-kq" hidden>Xóa kết quả, quay lại từ đầu</button>
   </aside>
   <section class="san" id="san" aria-label="Sân khấu quay số">
@@ -146,6 +186,20 @@
       </div>
     </div>
     <div class="bang" id="bang"></div>
+    <div class="bg-san" id="bg-san">
+      <canvas class="bg-long" id="bg-long" aria-hidden="true"></canvas>
+      <div class="bg-giua" id="bg-giua"></div>
+      <div class="bg-ben">
+        <div class="bg-truoc" id="bg-truoc" aria-label="Các số vừa gọi"></div>
+        <p class="bg-lan" id="bg-lan"></p>
+        <div class="bg-dem"><div id="bg-oreach"><b id="bg-nr">0</b><span>Reach</span></div><div id="bg-obingo"><b id="bg-nb">0</b><span>Bingo</span></div></div>
+        <div class="bg-quake" id="bg-qua"></div>
+        <div class="bg-nut"><button class="quay" id="bg-goi" title="Phím cách">Gọi số</button><button class="kiem" id="bg-kiem" title="Phím K">Kiểm thẻ</button></div>
+      </div>
+      <div class="bg-bangso" id="bg-bangso" aria-hidden="true"></div>
+      <div class="bg-hieu" id="bg-hieu" aria-hidden="true"></div>
+      <p class="an" id="bg-doc" aria-live="assertive"></p>
+    </div>
     <canvas id="hu-truoc" aria-hidden="true"></canvas>
     <p class="nguon-anh" id="nguon-anh"></p>
     <p class="ghi-cong" id="ghi-cong"><img src="img/at-solution.svg" alt="">Xổ Số Vui, AT Solution</p>
@@ -157,15 +211,25 @@
 <dialog id="hop"><form method="dialog" id="hop-trong"></form></dialog>
 <dialog id="hop-tao" aria-labelledby="ht-ten">
   <form method="dialog" id="tao-form">
+    <h2>Cách chơi</h2>
+    <div class="kieu-choi" role="radiogroup" aria-label="Cách chơi" id="tao-choi">
+      <button type="button" role="radio" data-v="quay"><img src="img/bieutuong.webp" alt=""><span><b>Quay số</b><small>Mỗi người một vé, quay ra số trúng giải</small></span></button>
+      <button type="button" role="radio" data-v="bingo"><img src="img/bi-i.webp" alt=""><span><b>Bingo kiểu Nhật</b><small>Mỗi người một thẻ, gọi số tới khi có người đủ hàng</small></span></button>
+    </div>
     <h2 id="ht-ten">Bạn tổ chức dịp gì?</h2>
     <div class="dip" role="radiogroup" aria-label="Dịp tổ chức" id="dip"></div>
     <div class="tao-o">
       <label for="tao-donvi">Đơn vị tổ chức</label><input id="tao-donvi" list="ds-donvi" maxlength="120" placeholder="Tên trường, công ty, hội"><datalist id="ds-donvi"></datalist>
-      <label for="tao-so">Số vé hoặc số người</label><input id="tao-so" class="so" inputmode="numeric" maxlength="6" value="100">
+      <label for="tao-so" data-bgtao="Số thẻ hoặc số người">Số vé hoặc số người</label><input id="tao-so" class="so" inputmode="numeric" maxlength="6" value="100">
     </div>
     <p class="nhac" id="tao-nhac"></p>
     <div class="nut"><button class="phu" value="">Bỏ qua</button><button class="chinh" value="tao" id="tao-xong">Tạo chương trình</button></div>
   </form>
+</dialog>
+<dialog id="hop-bg" aria-labelledby="bk-ten">
+  <div class="bk-dau"><h2 id="bk-ten">Kiểm thẻ</h2><form id="bk-tim"><label for="bk-so">Số thẻ</label><input id="bk-so" class="so" inputmode="numeric" maxlength="6" autocomplete="off"><button class="chinh">Kiểm</button></form><button class="phu" id="bk-dong">Đóng</button></div>
+  <div class="bk-cho" id="bk-cho"></div>
+  <div class="bk-than"><div class="bk-the" id="bk-the"></div><div class="bk-phai" id="bk-phai"></div></div>
 </dialog>
 <dialog id="hop-anh" aria-labelledby="ha-ten">
   <div class="ha-dau"><h2 id="ha-ten"></h2><button class="phu" id="ha-xong">Xong</button></div>

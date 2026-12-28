@@ -14,11 +14,16 @@ export const DIP = [
   { id: 'noel', ten: 'Giáng sinh', loai: '', ve: () => ({ noiDung: 'Vui đón Giáng sinh', dongPhu: String(new Date().getFullYear()), donGia: 0, mau: 'noel' }), san: 'do', giai: '01 Gấu bông\n03 Đồng hồ\n10 Hộp quà' },
   { id: 'trong', ten: 'Tự thiết kế', loai: '', ve: () => ({ noiDung: 'Quay số trúng thưởng', dongPhu: '', donGia: 0, mau: 'codien' }), san: 'do', giai: 'Giải Nhất: 01 Phần quà\nGiải Nhì: 02 Phần quà\nGiải Ba: 03 Phần quà\nGiải Khuyến khích: 05 Phần quà' },
 ];
-export function taoTuDip(id, donVi = '', soLuong = 100, cu = null) {
+const THE = { hoixuan: 'vuixuan', tatnien: 'vuixuan', trungthu: 'songcham', kyniem: 'songcham', khaitruong: 'anhdao', thieunhi: 'anhdao' }; // mẫu thẻ Bingo hợp với từng dịp
+export function taoTuDip(id, donVi = '', soLuong = 100, cu = null, choi = 'quay') {
   const d = DIP.find((x) => x.id === id) || DIP.at(-1), tt = C.trangThaiMoi();
   Object.assign(tt.ve, d.ve(), { donVi, loai: d.loai, soLuong });
   tt.san.nen = d.san;
   tt.giai = xepThuTuQuay(docDanhSach(d.giai)).map((g, i) => ({ id: `d${i}`, anh: '', nguon: '', ...g }));
+  if (choi === 'bingo') {
+    tt.choi = 'bingo'; tt.san.nen = 'nhat'; tt.bingo.mau = THE[d.id] || 'mattroi';
+    Object.assign(tt.ve, { tuSo: 1, donGia: 0, noiDung: { hoixuan: 'Bingo vui xuân', tatnien: 'Bingo tất niên', trong: 'Bingo trúng thưởng' }[d.id] || tt.ve.noiDung });
+  }
   if (cu) { // đơn vị đã từng làm: lấy lại logo và ảnh nền
     const { logo, anhNen, anhTiLe, anhY, toi, anChu, moiTo, cuong, dongTen, loai } = cu.ve;
     Object.assign(tt.ve, { logo, anhNen, anhTiLe, anhY, toi, anChu, moiTo, cuong, dongTen, loai: d.loai || loai });
