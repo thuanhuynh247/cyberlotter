@@ -38,12 +38,12 @@ export function docDanhSach(text) {
     if (!d) continue;
     let ten = '', sl = 1, m;
     if ((m = d.match(/^(giải [^:–-]{1,40}?)\s*[:–-]\s*(.+)$/i))) { ten = m[1]; d = m[2].trim(); }
-    if ((m = d.match(new RegExp(`^(\\d{1,3})\\s*(?:[x×]\\s+|${DV}\\s+(?!lọc|giặt|lạnh|nước|sấy|tính))?(?=\\S)(.+)$`, 'i')))) { sl = +m[1]; d = m[2].trim(); }
-    else if ((m = d.match(new RegExp(`^(.+?)\\s*[x×]\\s*(\\d{1,3})$`, 'i')))) { sl = +m[2]; d = m[1].trim(); }
+    if ((m = d.match(new RegExp(`^(\\d\\.\\d{3}|\\d{1,4})\\s*(?:[x×]\\s+|${DV}\\s+(?!lọc|giặt|lạnh|nước|sấy|tính))?(?=\\S)(.+)$`, 'i')))) { sl = +m[1].replace('.', ''); d = m[2].trim(); }
+    else if ((m = d.match(new RegExp(`^(.+?)\\s*[x×]\\s*(\\d{1,4})$`, 'i')))) { sl = +m[2]; d = m[1].trim(); }
     else if ((m = d.match(new RegExp(`^(.+?)\\s*[(:,-]\\s*(?:SL|số lượng)?:?\\s*(\\d{1,3})\\s*${DV}?\\s*\\)?$`, 'i')))) { sl = +m[2]; d = m[1].trim(); }
     if (!d) continue;
     if (!/^\p{Ll}\p{Lu}/u.test(d)) d = d[0].toLocaleUpperCase('vi') + d.slice(1); // giữ nguyên kiểu viết iPhone, eSIM
-    out.push({ ten: (ten || d).slice(0, 60), hienVat: ten ? d.slice(0, 100) : '', soLuong: Math.min(500, Math.max(1, sl)) });
+    out.push({ ten: (ten || d).slice(0, 60), hienVat: ten ? d.slice(0, 100) : '', soLuong: Math.min(5000, Math.max(1, sl)) });
   }
   return out.slice(0, 30);
 }

@@ -10,6 +10,7 @@ export const namTet = (d = new Date()) => (d.getMonth() >= 2 ? d.getFullYear() +
 
 export const SO_VE_TOI_DA = 10000;
 export const SO_LON_NHAT = 999999;
+export const SUAT_TOI_DA = 5000; // suất của một món quà
 
 export function boVeMoi(d = new Date()) {
   const nam = namTet(d);
@@ -78,7 +79,8 @@ export function lamSach(tho, d) {
     hinhGiai: v.hinhGiai !== false, anhNen: refRieng(v.anhNen), anhTiLe: thuc(v.anhTiLe, .2, 10, 1.78), anhY: thuc(v.anhY, 0, 100, 50), toi: thuc(v.toi, 0, 100, 65), anChu: v.anChu === true,
   };
   const giai = (Array.isArray(tho.giai) ? tho.giai : []).slice(0, 30).map((g, i) => ({
-    id: chuoi(g?.id, 40).replace(/[^\w-]/g, '') || `g${i}`, ten: chuoi(g?.ten, 60), soLuong: soNguyen(g?.soLuong, 1, 500, 1), hienVat: chuoi(g?.hienVat, 100), anh: refAnh(g?.anh), nguon: chuoi(g?.nguon, 160),
+    id: chuoi(g?.id, 40).replace(/[^\w-]/g, '') || `g${i}`, ten: chuoi(g?.ten, 60), soLuong: soNguyen(g?.soLuong, 1, SUAT_TOI_DA, 1), hienVat: chuoi(g?.hienVat, 100), anh: refAnh(g?.anh), nguon: chuoi(g?.nguon, 160),
+    ...([0, 1, 2, 3].includes(g?.chang) ? { chang: g.chang } : {}), // Bingo ba chặng: quà trao ở chặng nào, 0 là quay đại trà
   }));
   const s = tho.san && typeof tho.san === 'object' ? tho.san : {};
   const san = { nen: ['do', 'xanh', 'hoi', 'nhat', 'anh'].includes(s.nen) ? s.nen : 'do', anhNen: refRieng(s.anhNen), toi: thuc(s.toi, 0, 90, 10), bay: s.bay !== false, tieuDe: s.tieuDe !== false, ghiCong: s.ghiCong !== false };
@@ -128,6 +130,23 @@ export function soTrenTo(ve, t) {
   return out;
 }
 
+/**
+ * Chia bộ lớn thành các tập để in và lưu PDF: mỗi tập tối đa 100 tờ, cắt cả xấp được trong một lần. Bộ nhỏ thì trả về một tập.
+ * Danh sách xếp liền theo bộ phận thì mỗi bộ phận nằm trọn trong tập của mình, tiện giao cho tổ trưởng phát.
+ */
+export const TO_MOI_TAP = 100, TO_MOT_LAN = 250; // từ 250 tờ trở xuống vẫn in và lưu một lần
+export function chiaTap(ve, moiTo, nguoi = []) {
+  const cuoi = soCuoi(ve), ca = Math.ceil(ve.soLuong / moiTo), moi = TO_MOI_TAP * moiTo;
+  if (ca <= TO_MOT_LAN) return [{ tu: ve.tuSo, sl: ve.soLuong, to: ca, ten: '' }];
+  const bp = new Map(nguoi.map((x) => [x[0], (x[2] || '').trim()])), doan = [];
+  for (let n = ve.tuSo; n <= cuoi; n++) { const t = bp.get(n) || '', c = doan.at(-1); if (c && c.ten === t) c.sl++; else doan.push({ tu: n, sl: 1, ten: t }); }
+  const khac = new Set(doan.map((d) => d.ten)), theo = khac.size > 1 && khac.size === doan.length && doan.length <= 200, out = [];
+  for (const d of theo ? doan : [{ tu: ve.tuSo, sl: ve.soLuong, ten: '' }]) for (let i = 0; i < d.sl; i += moi) { const sl = Math.min(moi, d.sl - i); out.push({ tu: d.tu + i, sl, to: Math.ceil(sl / moiTo), ten: d.ten }); }
+  return out;
+}
+
+export const tenTap = (ve, t, i, loai, them = '') => [`Tập ${String(i + 1).padStart(2, '0')}`, them, t.ten, `${loai} ${hienSo(ve, t.tu)}-${hienSo(ve, t.tu + t.sl - 1)}`].filter(Boolean).join(' ');
+
 // ---- Vé chưa bán: "1005, 1010-1020" ----
 export function docDaySo(text, ve) {
   const so = new Set(), loi = [];
@@ -142,7 +161,7 @@ export function docDaySo(text, ve) {
 }
 
 // ---- Quay số ----
-export const daTrung = (tt, giaiId) => (laBingo(tt) ? tt.bingo.trao.filter((k) => k.giaiId === giaiId).length : tt.ketQua.filter((k) => k.giaiId === giaiId && !k.vang).length);
+export const daTrung = (tt, giaiId) => (laBingo(tt) ? tt.bingo.trao.filter((k) => k.giaiId === giaiId && !k.vang).length : tt.ketQua.filter((k) => k.giaiId === giaiId && !k.vang).length);
 export const giaiKeTiep = (tt) => tt.giai.find((g) => daTrung(tt, g.id) < g.soLuong) || null;
 
 // Số đã gọi tên (kể cả vắng mặt) không quay lại lần nữa.
@@ -179,10 +198,10 @@ export const nguoiCua = (tt, so) => { const x = tt.nguoi.find((k) => k[0] === so
 export const banDoNguoi = (tt) => new Map(tt.nguoi.filter((x) => x[1]).map((x) => [x[0], { ten: x[1], bp: x[2] }]));
 export const tenDu = (p) => (p ? [p.ten, p.bp].filter(Boolean).join(', ') : '');
 export const tongSuat = (tt) => tt.giai.reduce((t, g) => t + g.soLuong, 0);
-export const daQuay = (tt) => (laBingo(tt) ? tt.bingo.trao.length : tt.ketQua.filter((k) => !k.vang).length);
+export const daQuay = (tt) => (laBingo(tt) ? tt.bingo.trao.filter((k) => !k.vang).length : tt.ketQua.filter((k) => !k.vang).length);
 /** Đã quay hoặc đã gọi số thì khóa số vé, danh sách và cỡ thẻ. */
 export const daChoi = (tt) => (laBingo(tt) ? tt.bingo.ra.length + tt.bingo.trao.length > 0 : tt.ketQua.length > 0);
-export const xoaKetQua = (tt) => { tt.ketQua = []; Object.assign(tt.bingo, { ra: [], cu: [], trao: [], van: 1 }); };
+export const xoaKetQua = (tt) => { tt.ketQua = []; Object.assign(tt.bingo, { ra: [], cu: [], trao: [], van: 1, dang: 1, hoa: [] }); };
 
 const boDau = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().trim();
 /**

@@ -3,6 +3,7 @@ const { pathToFileURL } = require('node:url');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { taoXlsx } = require('./xlsx.cjs');
 
 const GOC = path.join(__dirname, '..', 'app');
 const TEN = 'Xổ Số Vui';
@@ -167,7 +168,15 @@ async function taoPdf(viec) {
   try { return await w.webContents.printToPDF({ printBackground: true, preferCSSPageSize: true }); } finally { w.destroy(); }
 }
 
+// Bộ lớn in một lần thì trình duyệt hết bộ nhớ: mỗi tập dựng trong một cửa sổ riêng, xong tập nào ghi ngay tập đó
+const motTap = (viec, t) => { const { tap, ...v } = viec, trong = (x) => x[0] >= t.tu && x[0] < t.tu + t.sl; return { ...v, tap: { tu: t.tu, sl: t.sl }, van: t.van ? [t.van] : v.van, ...(v.nguoi ? { nguoi: v.nguoi.filter(trong) } : {}), ...(v.tt ? { tt: { ...v.tt, nguoi: v.tt.nguoi.filter(trong) } } : {}) }; };
+async function luuCacTap(viec, thuMuc, bao = () => {}) {
+  fs.mkdirSync(thuMuc, { recursive: true });
+  for (const [i, t] of viec.tap.entries()) { bao(i + 1, viec.tap.length); fs.writeFileSync(path.join(thuMuc, `${tenTep(t.tep)}.pdf`), await taoPdf(motTap(viec, t))); }
+}
+
 async function inRaMay(viec) {
+  if (Array.isArray(viec.tap)) viec = motTap(viec, viec.tap[0]);
   const w = await dungTrangIn(viec);
   try {
     return await new Promise((xong) => {
@@ -194,11 +203,24 @@ function dangKy() {
   goi('mo-trang-tai', () => shell.openExternal('https://github.com/thuanhuynh247/cyberlotter/releases/latest'));
   goi('in', inRaMay);
   goi('pdf', async (viec, goiY) => {
+    if (viec.tap?.length > 1) {
+      const r = await dialog.showOpenDialog(chinh, { title: `Chọn nơi lưu ${viec.tap.length} tập PDF`, buttonLabel: 'Lưu vào đây', defaultPath: app.getPath('documents'), properties: ['openDirectory', 'createDirectory'] });
+      if (r.canceled) return null;
+      const thuMuc = path.join(r.filePaths[0], tenTep(goiY));
+      await luuCacTap(viec, thuMuc, (i, n) => chinh.webContents.send('tien-do', i, n));
+      tepVuaLuu = thuMuc;
+      return `${viec.tap.length} tập vào thư mục ${path.basename(thuMuc)}`;
+    }
     const r = await dialog.showSaveDialog(chinh, { title: 'Lưu PDF', defaultPath: path.join(app.getPath('documents'), `${tenTep(goiY)}.pdf`), filters: [{ name: 'PDF', extensions: ['pdf'] }] });
     if (r.canceled) return null;
     fs.writeFileSync(r.filePath, await taoPdf(viec));
     tepVuaLuu = r.filePath;
     return path.basename(r.filePath);
+  });
+  goi('luu-excel', async (bang, goiY) => {
+    const r = await dialog.showSaveDialog(chinh, { title: 'Lưu tệp Excel', defaultPath: path.join(app.getPath('documents'), `${tenTep(goiY)}.xlsx`), filters: [{ name: 'Excel', extensions: ['xlsx'] }] });
+    if (r.canceled) return null;
+    fs.writeFileSync(r.filePath, taoXlsx(bang)); tepVuaLuu = r.filePath; return path.basename(r.filePath);
   });
   goi('mo-pdf', () => (tepVuaLuu ? shell.openPath(tepVuaLuu) : ''));
   goi('luu-bo-ve', async (tt, goiY) => {
@@ -245,7 +267,7 @@ app.whenReady().then(async () => {
   dangKy();
   moCuaSo();
   if (KHOI) {
-    try { await require('./smoke.cjs')({ chinh, taoPdf, thuMuc: KHOI, dsChuongTrinh, kemAnh, docBoVe, timAnh, taiAnh }); app.exit(0); } catch (e) { console.error('SMOKE_FAIL', e); app.exit(1); }
+    try { await require('./smoke.cjs')({ chinh, taoPdf, luuCacTap, thuMuc: KHOI, dsChuongTrinh, kemAnh, docBoVe, timAnh, taiAnh }); app.exit(0); } catch (e) { console.error('SMOKE_FAIL', e); app.exit(1); }
   }
 });
 app.on('second-instance', (_e, argv) => { if (chinh) { tepCho = timTep(argv); if (tepCho) chinh.webContents.send('co-tep'); if (chinh.isMinimized()) chinh.restore(); chinh.focus(); } });

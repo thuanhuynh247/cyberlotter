@@ -1,6 +1,6 @@
 import { khoVe, soTo, soTrenTo, hienSo, soCuoi, tien, thongKe, docDaySo, LE, KHE } from './core.js';
 import { dungVe, napPhong, thoat } from './ticket.js';
-import { trangThe, bienBanBingo, kichBan } from './inbingo.js';
+import { trangThe, bienBanBingo, kichBan, danhSachPhat } from './inbingo.js';
 
 // Dấu cắt nằm giữa khe hai vé, chỉ ở lề giấy nên không dính vào vé
 function dauCat(g) {
@@ -10,15 +10,15 @@ function dauCat(g) {
   return `<svg style="left:0;top:0;width:${g.rongTo}mm;height:${g.caoTo}mm" viewBox="0 0 ${g.rongTo} ${g.caoTo}"><path d="${d}" stroke="#000" stroke-width=".2" fill="none"/></svg>`;
 }
 
-function trangVe(ve, thu, hinh, nguoi) {
+function trangVe(ve, thu, hinh, nguoi, tap) {
   const ten = new Map(nguoi.filter((x) => x[1]).map((x) => [x[0], { ten: x[1], bp: x[2] }]));
-  const g = khoVe(ve.moiTo), v = dungVe(ve, g.tiLe, hinh), cat = dauCat(g);
+  const g = khoVe(ve.moiTo), veTo = tap ? { ...ve, tuSo: tap.tu, soLuong: tap.sl } : ve, v = dungVe(ve, g.tiLe, hinh), cat = dauCat(g);
   const vb = `0 0 ${v.rong} 100`;
   let h = `<svg class="kho" aria-hidden="true"><symbol id="khuon" viewBox="${vb}">${v.khuon}</symbol></svg>`;
-  const n = thu ? 1 : soTo(ve);
+  const n = thu ? 1 : soTo(veTo);
   for (let t = 0; t < n; t++) {
     h += `<section class="to" style="width:${g.rongTo}mm;height:${g.caoTo - 0.1}mm">${cat}`;
-    soTrenTo(ve, t).forEach((so, p) => {
+    soTrenTo(veTo, t).forEach((so, p) => {
       if (so === null) return;
       h += `<svg style="left:${g.o[p].x}mm;top:${g.o[p].y}mm;width:${g.rong}mm;height:${g.cao}mm" viewBox="${vb}"><use href="#khuon" width="${v.rong}" height="100"/>${v.so(thu ? 'IN THỬ' : hienSo(ve, so), thu ? null : ten.get(so))}</svg>`;
     });
@@ -60,7 +60,7 @@ function bienBan(tt) {
 
 window.dungTrang = async (viec) => {
   await napPhong();
-  const { h, kho } = viec.loai === 'bienban' ? (viec.tt.choi === 'bingo' ? bienBanBingo(viec.tt) : bienBan(viec.tt)) : viec.loai === 'the' ? trangThe(viec, dauCat) : viec.loai === 'kichban' ? kichBan(viec.tt) : trangVe(viec.ve, viec.thu, viec.hinh || [], viec.nguoi || []);
+  const { h, kho } = viec.loai === 'bienban' ? (viec.tt.choi === 'bingo' ? bienBanBingo(viec.tt) : bienBan(viec.tt)) : viec.loai === 'the' ? trangThe(viec, dauCat) : viec.loai === 'kichban' ? kichBan(viec.tt) : viec.loai === 'phatqua' ? danhSachPhat(viec.tt) : trangVe(viec.ve, viec.thu, viec.hinh || [], viec.nguoi || [], viec.tap);
   const st = document.createElement('style');
   st.textContent = `@page{size:${kho};margin:0}`;
   document.head.append(st);

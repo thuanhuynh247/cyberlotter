@@ -28,7 +28,19 @@ Chép vào USB, bấm đúp là chạy, không cần cài.
 
 ![Sân khấu Ngày hội](https://github.com/thuanhuynh247/cyberlotter/releases/latest/download/Anh-5-ngay-hoi.png)
 
-## Mới trong bản 3.1: Bingo kiểu Nhật
+## Mới trong bản 3.2: Bingo ba chặng cho đông người, tới 10.000 thẻ
+
+![Quay đại trà 200 phần quà trong một lần](https://github.com/thuanhuynh247/cyberlotter/releases/latest/download/Anh-8-quay-dai-tra.png)
+
+- Một thẻ chơi suốt ba chặng: đủ một hàng, đủ hai hàng, kín thẻ. Mỗi món quà xếp vào một chặng.
+- App tự tìm thẻ trúng sau mỗi số rồi hiện số thẻ và tên lên màn chiếu, không ai phải chạy lên sân khấu. Đủ trước nhận trước, đủ cùng một số mà thiếu suất thì máy bốc thăm.
+- Quay đại trà: một lần bấm bốc được hàng trăm thẻ cho một món quà, bỏ những thẻ đã trúng.
+- Bộ thẻ lớn tự chia thành từng tập tối đa 100 tờ, theo bộ phận nếu danh sách có. Trước đây lưu 5.000 thẻ một lần thì hết bộ nhớ.
+- Danh sách phát quà mỗi bộ phận một tờ, có cột ký nhận. Lưu được ra tệp Excel.
+- Báo vắng mặt thì suất quà trao cho người khác. Tra thẻ (phím K) cho biết thẻ đó đủ hàng ở số thứ mấy.
+- Một món quà đặt được tới 5.000 suất. Biên bản nhiều trang có lề đủ ở mọi trang.
+
+## Từ bản 3.1: Bingo kiểu Nhật
 
 - Mỗi người một thẻ 5 × 5, đủ một hàng ngang, dọc hoặc chéo là Bingo. Có thẻ 3 × 3 cho các bé. App in thẻ ra giấy A4, 5 mẫu, mỗi thẻ một bộ số khác nhau. [Xem thẻ mẫu](https://github.com/thuanhuynh247/cyberlotter/releases/latest/download/Mau-the-Bingo.pdf).
 - Lồng quay gọi số trên màn chiếu, bảng 75 số, báo bao nhiêu thẻ đang Reach (còn thiếu một số) và đã Bingo.

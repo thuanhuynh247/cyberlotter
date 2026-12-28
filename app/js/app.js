@@ -6,6 +6,8 @@ import { taoHieuUng } from './hieuung.js';
 import { DIP, taoTuDip } from './dip.js';
 import { taoBingo } from './bingoui.js';
 import { theThamGia } from './bingo.js';
+import { laChang, xepChang } from './bachang.js';
+import { chonChang } from './changui.js';
 import { biaBingo } from './the.js';
 
 const $ = (id) => document.getElementById(id);
@@ -188,16 +190,24 @@ $('logo-tep').addEventListener('change', async (e) => {
   } catch { bao('Không đọc được ảnh này. Chọn ảnh PNG hoặc JPG khác.'); }
 });
 
-const viecIn = (thu) => ({ loai: 've', ve: tt.ve, hinh: MAU[tt.ve.mau].anh ? hinhVe() : [], nguoi: tt.inTen ? tt.nguoi : [], thu, ngang: C.khoVe(tt.ve.moiTo).ngang });
+const tapVe = () => (C.soTo(tt.ve) > C.TO_MOT_LAN ? { tap: C.chiaTap(tt.ve, tt.ve.moiTo, tt.nguoi).map((t, i) => ({ ...t, tep: C.tenTap(tt.ve, t, i, 'vé') })) } : {});
+const viecIn = (thu) => ({ ...(thu ? {} : tapVe()), loai: 've', ve: tt.ve, hinh: MAU[tt.ve.mau].anh ? hinhVe() : [], nguoi: tt.inTen ? tt.nguoi : [], thu, ngang: C.khoVe(tt.ve.moiTo).ngang });
 async function chayIn(nut, viec, dangLam) {
   const cu = nut.textContent; nut.disabled = true; nut.textContent = dangLam;
   try { return await viec(); } catch (e) { console.error(e); bao('Chưa in được. Kiểm tra máy in đã bật và đã cài trên Windows, rồi thử lại.'); return null; } finally { nut.disabled = false; nut.textContent = cu; }
 }
-const baoLau = (viec) => { if (!viec.thu && (viec.loai === 've' ? viec.ve.soLuong : viec.loai === 'the' ? viec.tt.ve.soLuong * viec.van.length * 2 : 0) > 1500) bao(`Bộ ${viec.loai === 'the' ? 'thẻ' : 'vé'} lớn, dựng bản in có thể mất đến một phút.`); };
-const inRa = async (nut, viec) => { baoLau(viec); const r = await chayIn(nut, () => may.in(viec), 'Đang mở…'); if (r?.ok) bao('Đã gửi sang máy in.'); else if (r && !r.huy) bao('Chưa in được. Kiểm tra máy in đã bật và đã cài trên Windows, rồi thử lại.'); };
+let tapKe = 0, nutChay = null; may.khiTienDo((i, n) => { if (nutChay) nutChay.textContent = `Tập ${i} trên ${n}…`; });
+const baoLau = (viec) => { if (!viec.thu && !viec.tap && (viec.loai === 've' ? viec.ve.soLuong : viec.loai === 'the' ? viec.tt.ve.soLuong * viec.van.length * 2 : 0) > 1500) bao(`Bộ ${viec.loai === 'the' ? 'thẻ' : 'vé'} lớn, dựng bản in có thể mất đến một phút.`); };
+const inRa = async (nut, viec) => {
+  if (viec.tap) { // bộ lớn: in lần lượt từng tập, lần sau tự chọn sẵn tập kế
+    const ds = viec.tap; tapKe = Math.min(tapKe, ds.length - 1);
+    if ((await hoi(`<h2>In tập nào?</h2><p>Bộ này có ${C.tien(ds.reduce((t, q) => t + q.to, 0))} tờ, chia ${ds.length} tập để máy tính và máy in không bị quá tải. In xong tập này thì bấm In lần nữa, app chọn sẵn tập kế.</p><select id="chon-tap" aria-label="Tập cần in">${ds.map((q, i) => `<option value="${i}" ${i === tapKe ? 'selected' : ''}>${thoat(q.tep)} (${q.to} tờ)</option>`).join('')}</select>`, [['', 'Bỏ qua', 'phu'], ['ok', 'In tập này', 'chinh']])) !== 'ok') return;
+    const i = +$('chon-tap').value, r = await chayIn(nut, () => may.in({ ...viec, tap: [ds[i]] }), 'Đang mở…'); if (r?.ok) { tapKe = i + 1; bao(`Đã gửi ${ds[i].tep} sang máy in.`); } else if (r && !r.huy) bao('Chưa in được. Kiểm tra máy in đã bật và đã cài trên Windows, rồi thử lại.'); return;
+  }
+  baoLau(viec); const r = await chayIn(nut, () => may.in(viec), 'Đang mở…'); if (r?.ok) bao('Đã gửi sang máy in.'); else if (r && !r.huy) bao('Chưa in được. Kiểm tra máy in đã bật và đã cài trên Windows, rồi thử lại.'); };
 const luuPdf = async (nut, viec, ten) => {
-  const cu = nut.textContent; nut.disabled = true; nut.textContent = 'Đang tạo…'; baoLau(viec);
-  try { const r = await may.pdf(viec, ten); if (r) bao(`Đã lưu ${r}`, 'Mở PDF', () => may.moPdf()); } catch (e) { console.error(e); bao('Không lưu được PDF. Nếu tệp cũ đang mở thì đóng lại rồi lưu lần nữa.'); } finally { nut.disabled = false; nut.textContent = cu; }
+  const cu = nut.textContent; nut.disabled = true; nut.textContent = 'Đang tạo…'; nutChay = nut; baoLau(viec);
+  try { const r = await may.pdf(viec, ten); if (r) bao(`Đã lưu ${r}`, viec.tap ? 'Mở thư mục' : 'Mở PDF', () => may.moPdf()); } catch (e) { console.error(e); bao('Không lưu được PDF. Nếu tệp cũ đang mở thì đóng lại rồi lưu lần nữa.'); } finally { nutChay = null; nut.disabled = false; nut.textContent = cu; }
 };
 const tenBo = () => [tt.ve.donVi, tt.ve.noiDung, tt.ve.dongPhu].filter(Boolean).join(' ') || 'Chuong trinh';
 $('in-ve').onclick = () => inRa($('in-ve'), viecIn(false));
@@ -218,9 +228,10 @@ function veGiai() {
       ${bg() ? '<i></i>' : `<input type="radio" name="dang" aria-label="Quay ${thoat(g.ten)}" ${dang?.id === g.id ? 'checked' : ''} ${het || dangQuay ? 'disabled' : ''}>`}
       <button class="hinh" title="Đổi ảnh" aria-label="Đổi ảnh ${thoat(tenQua(g))}"><img src="${anhCua(g)}" alt=""></button>
       <input class="ten-g" data-k="ten" aria-label="Tên giải" maxlength="60" value="${thoat(g.ten)}">
-      <input class="so" data-k="soLuong" aria-label="Số giải" inputmode="numeric" maxlength="3" value="${g.soLuong}" ${dangQuay ? 'disabled' : ''}>
+      <input class="so" data-k="soLuong" aria-label="Số giải" inputmode="numeric" maxlength="4" value="${g.soLuong}" ${dangQuay ? 'disabled' : ''}>
       <button class="xoa" aria-label="Bỏ ${thoat(g.ten)}" title="${coQuay ? 'Đã trao giải này nên không bỏ được' : 'Bỏ giải này'}" ${coQuay || dangQuay || tt.giai.length === 1 ? 'disabled' : ''}>×</button>
       <input class="hv" data-k="hienVat" aria-label="Phần thưởng" maxlength="100" placeholder="Phần thưởng" value="${thoat(g.hienVat)}">
+      ${laChang(tt) ? chonChang(g, coKetQua()) : ''}
       ${da ? `<span class="da">${bg() ? 'đã trao' : 'đã quay'} ${da}</span>` : ''}</div>`;
   }).join('');
 }
@@ -404,7 +415,7 @@ $('quay').onclick = quay;
 $('ds-giai').addEventListener('input', (e) => {
   const g = tt.giai.find((x) => x.id === e.target.closest('.g').dataset.id), k = e.target.dataset.k;
   if (e.target.type === 'radio') { giaiChon = g.id; veQuay(); return; }
-  if (k === 'soLuong') { e.target.value = e.target.value.replace(/\D/g, ''); if (!e.target.value) return; g.soLuong = C.soNguyen(e.target.value, Math.max(1, C.daTrung(tt, g.id)), 500, g.soLuong); } else {
+  if (k === 'soLuong') { e.target.value = e.target.value.replace(/\D/g, ''); if (!e.target.value) return; g.soLuong = C.soNguyen(e.target.value, Math.max(1, C.daTrung(tt, g.id)), C.SUAT_TOI_DA, g.soLuong); } else if (k === 'chang') g.chang = +e.target.value; else {
     g[k] = e.target.value;
     if (!g.anh) e.target.closest('.g').querySelector('.hinh img').src = anhCua(g); // đổi chữ thì hình có sẵn đổi theo
   }
@@ -416,7 +427,7 @@ $('ds-giai').addEventListener('click', (e) => {
   if (!e.target.closest('.xoa')) return;
   tt.giai = tt.giai.filter((x) => x.id !== e.target.closest('.g').dataset.id); veGiai(); veSan(); luu();
 });
-$('them-giai').onclick = () => { tt.giai.push({ id: `g${Date.now().toString(36)}`, ten: 'Giải Đặc biệt', soLuong: 1, hienVat: '', anh: '', nguon: '' }); veGiai(); veSan(); luu(); $('ds-giai').lastElementChild.querySelector('.ten-g').select(); };
+$('them-giai').onclick = () => { tt.giai.push({ id: `g${Date.now().toString(36)}`, ten: 'Giải Đặc biệt', soLuong: 1, hienVat: '', anh: '', nguon: '', ...(laChang(tt) && coKetQua() ? { chang: 0 } : {}) }); if (laChang(tt)) xepChang(tt.giai); veGiai(); veSan(); luu(); $('ds-giai').lastElementChild.querySelector('.ten-g').select(); };
 $('dan-ds').onclick = async () => {
   if (coKetQua()) { bao('Chương trình này đã quay số nên không thay cả danh sách được. Sửa từng giải, hoặc nhân bản chương trình.'.replace('quay số', bg() ? 'gọi số' : 'quay số')); return; }
   const r = await hoi(`<h2>Dán danh sách giải</h2><p>Mỗi dòng một giải, có thể ghi số lượng ở đầu. Hình minh họa tự chọn theo tên.</p><textarea id="ds-dan" aria-label="Danh sách giải" placeholder="01 Xe Honda Air Blade\n01 Tủ lạnh 4 cửa\n02 Máy giặt\nGiải Khuyến khích: 05 nồi cơm điện"></textarea>`, [['', 'Bỏ qua', 'phu'], ['ok', 'Tạo danh sách', 'chinh']]);
@@ -424,6 +435,7 @@ $('dan-ds').onclick = async () => {
   const ds = docDanhSach($('ds-dan').value);
   if (!ds.length) { bao('Chưa đọc được giải nào. Mỗi dòng ghi một giải, ví dụ: 02 Máy giặt.'); return; }
   tt.giai = xepThuTuQuay(ds).map((g, i) => ({ id: `d${i}${Date.now().toString(36)}`, anh: '', nguon: '', ...g }));
+  if (laChang(tt)) xepChang(tt.giai);
   giaiChon = null; chuyenBay(true); veQuay(); luuNgay();
   bao(`Đã tạo ${ds.length} giải, món lớn nhất để quay cuối. Bấm vào hình để thay bằng ảnh thật.`);
 };
@@ -605,7 +617,7 @@ chonTrong($('dip'), (v) => { dipChon = v; for (const b of $('dip').children) b.s
 chonTrong($('tao-choi'), (v) => { choiChon = v; veChoiTao(); });
 $('tao-donvi').addEventListener('input', nhacTao);
 $('tao-so').addEventListener('input', (e) => { const n = e.target.value.replace(/\D/g, ''); e.target.value = n ? C.tien(+n) : ''; });
-$('hop-tao').addEventListener('close', async () => { if ($('hop-tao').returnValue !== 'tao') return; await themCT(taoTuDip(dipChon, $('tao-donvi').value.trim(), C.soNguyen($('tao-so').value, 1, C.SO_VE_TOI_DA, 100), cuCuaDonVi(), choiChon), 'in'); bao(bg() ? 'Đã tạo. Chọn mẫu và in thẻ ở đây, luật chơi và quà ở trang Bingo.' : 'Đã tạo. Sửa chữ trên vé ở đây, sửa giải thưởng ở trang Quay số.'); });
+$('hop-tao').addEventListener('close', async () => { if ($('hop-tao').returnValue !== 'tao') return; await themCT(taoTuDip(dipChon, $('tao-donvi').value.trim(), C.soNguyen($('tao-so').value, 1, C.SO_VE_TOI_DA, 100), cuCuaDonVi(), choiChon), 'in'); bao(laChang(tt) ? 'Đông người nên app chọn sẵn luật Ba chặng và chia quà vào từng chặng. Đổi được ở ô Luật và ở trang Bingo.' : bg() ? 'Đã tạo. Chọn mẫu và in thẻ ở đây, luật chơi và quà ở trang Bingo.' : 'Đã tạo. Sửa chữ trên vé ở đây, sửa giải thưởng ở trang Quay số.'); });
 $('tao-form').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); $('hop-tao').close('tao'); } });
 $('tao-moi').onclick = () => moHopTao(); $('tao-bingo').onclick = () => moHopTao(dipChon, 'bingo');
 
@@ -671,7 +683,8 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && document.body.classList.contains('chieu') && !$('hop').open) toanMan(false);
   if (e.key.toLowerCase() === 'b' && !$('m-quay').hidden && !dangQuay && !e.target.closest('input,textarea,dialog')) { e.preventDefault(); $('ve-bay').click(); }
   if (e.key.toLowerCase() === 'k' && bg() && !$('m-quay').hidden && !dangQuay && !e.target.closest('input,textarea,dialog')) { e.preventDefault(); bingo.moKiem(); }
-  if (e.key === ' ' && !$('m-quay').hidden && !e.target.closest('input,textarea,button,dialog')) { e.preventDefault(); if (!e.repeat) quay(); }
+  if (e.key.toLowerCase() === 'd' && bg() && !$('m-quay').hidden && !dangQuay && !e.target.closest('input,textarea,select,dialog')) { e.preventDefault(); bingo.moDaiTra(); }
+  if (e.key === ' ' && !$('m-quay').hidden && !e.target.closest('input,textarea,select,button,dialog')) { e.preventDefault(); if (!e.repeat) quay(); }
 });
 window.addEventListener('beforeunload', () => { clearTimeout(hen); if (ma) may.ghi(ma, tt); });
 

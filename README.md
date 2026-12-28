@@ -24,9 +24,20 @@ In vé số, quay số trúng thưởng và chơi Bingo kiểu Nhật cho trư�
 Bấm **Chơi Bingo** ở trang đầu, chọn dịp, ghi số người. App đổi trang **In vé** thành **In thẻ**, trang **Quay số** thành **Bingo**.
 
 1. **In thẻ.** 5 mẫu, 2, 4 hoặc 6 thẻ mỗi tờ A4. Thẻ 5 × 5 dùng 75 số như ở Nhật, thẻ 3 × 3 dùng 30 số cho các bé. Chơi nhiều ván thì mỗi ván một bộ thẻ, mỗi người giữ cùng một số thẻ.
-2. **Luật.** Bingo khi đủ một hàng, hai hàng hoặc kín thẻ. App chơi thử nhiều lần trên chính bộ thẻ đó để ước lượng bao lâu thì trao hết quà. **Lưu kịch bản cho người dẫn trò** ra một trang lời dẫn.
+2. **Luật.** Bingo khi đủ một hàng, hai hàng, kín thẻ, hoặc chơi **Ba chặng** khi đông người. App chơi thử nhiều lần trên chính bộ thẻ đó để ước lượng bao lâu thì trao hết quà. **Lưu kịch bản cho người dẫn trò** ra một trang lời dẫn.
 3. **Chơi.** Phím cách gọi số, **K** kiểm thẻ, **B** bày quà. Còn thiếu một số là Reach, người chơi đứng lên. Đủ hàng thì hô Bingo, mang thẻ lên để kiểm rồi nhận quà. Mỗi thẻ nhận một phần trong một ván. Nhiều người Bingo cùng lúc thì oẳn tù tì hoặc để app xếp thứ tự.
 4. **Thẻ còn dư** ghi vào ô **Thẻ chưa phát** để app không đếm nhầm.
+
+### Đông người: ba chặng, quay đại trà
+
+Từ 500 thẻ trở lên app chọn sẵn luật **Ba chặng**: một thẻ chơi suốt một lượt gọi, trao quà cho người đủ một hàng, rồi đủ hai hàng, rồi kín thẻ. Mỗi món quà chọn chặng của nó ở danh sách giải.
+
+- App tự tìm thẻ trúng sau mỗi số và hiện lên màn chiếu. Đủ trước nhận trước; đủ cùng một số mà thiếu suất thì bốc thăm, thẻ không được bốc chơi tiếp. Mỗi thẻ trúng tối đa một chặng.
+- **Quay đại trà** (phím **D**): bốc nhiều thẻ một lần cho một món quà, bỏ những thẻ đã trúng. Thẻ trúng đại trà vẫn chơi tiếp các chặng.
+- **Danh sách trúng, phát quà**: tìm theo số hoặc tên, báo vắng mặt, in danh sách mỗi bộ phận một tờ có cột ký nhận, lưu ra Excel.
+- Bộ hơn 250 tờ A4 tự chia tập, mỗi tập tối đa 100 tờ, theo bộ phận khi danh sách xếp liền theo bộ phận.
+
+Lý do chọn cách này nằm ở `docs/ba-chang.md`.
 
 Thẻ được tính ra từ mã của chương trình và số thẻ, nên in lại lúc nào cũng ra đúng thẻ cũ.
 

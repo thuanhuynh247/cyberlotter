@@ -80,6 +80,8 @@
     <div class="cot chi-quay"><label class="o"><input type="checkbox" id="cuong">In cuống để giữ lại</label><label class="o"><input type="checkbox" id="dongTen">Có chỗ ghi tên người giữ vé</label></div>
     <span class="nhan chi-bingo" id="l-bgco">Cỡ thẻ</span>
     <div class="chon chi-bingo" role="radiogroup" aria-labelledby="l-bgco" id="bg-co"></div>
+    <label class="chi-bingo" for="bg-luatin">Luật</label>
+    <select class="chi-bingo" id="bg-luatin"><option value="1">Đủ một hàng</option><option value="2">Đủ hai hàng</option><option value="kin">Kín thẻ</option><option value="chang">Ba chặng, cho đông người</option></select>
     <span class="nhan chi-bingo" id="l-bgvan">Số ván</span>
     <div class="chon chi-bingo" role="radiogroup" aria-labelledby="l-bgvan" id="bg-soVan"></div>
     <p class="nhac chi-bingo">Mỗi ván một bộ thẻ riêng, mỗi người giữ cùng một số thẻ qua các ván.</p>
@@ -188,16 +190,22 @@
     <div class="bang" id="bang"></div>
     <div class="bg-san" id="bg-san">
       <canvas class="bg-long" id="bg-long" aria-hidden="true"></canvas>
+      <ol class="bg-chang" id="bg-chang" aria-label="Ba chặng"></ol>
       <div class="bg-giua" id="bg-giua"></div>
       <div class="bg-ben">
         <div class="bg-truoc" id="bg-truoc" aria-label="Các số vừa gọi"></div>
         <p class="bg-lan" id="bg-lan"></p>
         <div class="bg-dem"><div id="bg-oreach"><b id="bg-nr">0</b><span>Reach</span></div><div id="bg-obingo"><b id="bg-nb">0</b><span>Bingo</span></div></div>
         <div class="bg-quake" id="bg-qua"></div>
-        <div class="bg-nut"><button class="quay" id="bg-goi" title="Phím cách">Gọi số</button><button class="kiem" id="bg-kiem" title="Phím K">Kiểm thẻ</button></div>
+        <div class="bg-nut"><button class="quay" id="bg-goi" title="Phím cách">Gọi số</button><button class="kiem" id="bg-kiem" title="Phím K">Kiểm thẻ</button><button class="kiem" id="bg-dt" title="Phím D" hidden></button></div>
       </div>
       <div class="bg-bangso" id="bg-bangso" aria-hidden="true"></div>
       <div class="bg-hieu" id="bg-hieu" aria-hidden="true"></div>
+      <div class="bg-trung" id="bg-trung" role="region" aria-labelledby="bt-ten" hidden>
+        <header><img id="bt-anh" alt=""><div><h2 id="bt-ten"></h2><p id="bt-phu"></p></div></header>
+        <div class="luoi" id="bt-luoi"></div>
+        <footer><p id="bt-chan"></p><button class="quay" id="bt-tiep" title="Phím cách">Chơi tiếp</button></footer>
+      </div>
       <p class="an" id="bg-doc" aria-live="assertive"></p>
     </div>
     <canvas id="hu-truoc" aria-hidden="true"></canvas>
@@ -230,6 +238,22 @@
   <div class="bk-dau"><h2 id="bk-ten">Kiểm thẻ</h2><form id="bk-tim"><label for="bk-so">Số thẻ</label><input id="bk-so" class="so" inputmode="numeric" maxlength="6" autocomplete="off"><button class="chinh">Kiểm</button></form><button class="phu" id="bk-dong">Đóng</button></div>
   <div class="bk-cho" id="bk-cho"></div>
   <div class="bk-than"><div class="bk-the" id="bk-the"></div><div class="bk-phai" id="bk-phai"></div></div>
+</dialog>
+<dialog id="hop-dt" aria-labelledby="dt-ten">
+  <form method="dialog" id="dt-form">
+    <h2 id="dt-ten">Quay đại trà</h2>
+    <p>Máy bốc nhiều thẻ cùng lúc cho một món quà.</p>
+    <div class="bk-qua" role="radiogroup" aria-label="Món quà" id="dt-mon"></div>
+    <div class="hang dt-so"><label for="dt-so">Số người trúng lần này</label><input id="dt-so" class="so" inputmode="numeric" maxlength="4"></div>
+    <p class="nhac" id="dt-nhac"></p>
+    <div class="nut"><button class="phu" value="">Để sau</button><button class="chinh" value="quay" id="dt-quay">Quay</button></div>
+  </form>
+</dialog>
+<dialog id="hop-ds" aria-labelledby="ds-ten">
+  <div class="bk-dau"><h2 id="ds-ten">Danh sách trúng</h2><input id="ds-tim" type="search" placeholder="Tìm số thẻ, tên, bộ phận, phần quà" aria-label="Tìm trong danh sách trúng"><button class="phu" id="ds-dong">Đóng</button></div>
+  <div class="bk-cho" id="ds-loc"></div>
+  <div class="cuon"><table><thead><tr><th class="so">Số thẻ</th><th>Người nhận</th><th>Phần quà</th><th>Trúng ở</th><th></th></tr></thead><tbody id="ds-hang"></tbody></table><p class="trong" id="ds-dem"></p></div>
+  <div class="nut ds-nut"><button class="chinh" id="ds-in">In danh sách phát quà</button><button class="phu" id="ds-pdf">Lưu PDF</button><button class="phu" id="ds-excel">Lưu tệp Excel</button></div>
 </dialog>
 <dialog id="hop-anh" aria-labelledby="ha-ten">
   <div class="ha-dau"><h2 id="ha-ten"></h2><button class="phu" id="ha-xong">Xong</button></div>

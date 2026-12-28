@@ -1,6 +1,8 @@
 // Các dịp hay tổ chức: chọn một dịp là có sẵn mẫu vé, sân khấu và cơ cấu giải để sửa tiếp.
 import * as C from './core.js';
 import { docDanhSach, xepThuTuQuay } from './giai.js';
+import { DONG } from './bingo.js';
+import { xepChang } from './bachang.js';
 
 const nam = () => C.namTet();
 export const DIP = [
@@ -23,6 +25,7 @@ export function taoTuDip(id, donVi = '', soLuong = 100, cu = null, choi = 'quay'
   if (choi === 'bingo') {
     tt.choi = 'bingo'; tt.san.nen = 'nhat'; tt.bingo.mau = THE[d.id] || 'mattroi';
     Object.assign(tt.ve, { tuSo: 1, donGia: 0, noiDung: { hoixuan: 'Bingo vui xuân', tatnien: 'Bingo tất niên', trong: 'Bingo trúng thưởng' }[d.id] || tt.ve.noiDung });
+    if (soLuong >= DONG) { tt.bingo.luat = 'chang'; tt.giai.unshift({ id: 'daitra', ten: 'Quà may mắn', hienVat: '', soLuong: Math.round(soLuong * .004) * 10, anh: 'san:hopqua', nguon: '' }); xepChang(tt.giai); tt.giai[0].chang = 0; } // đông người: ba chặng, thêm một món quay đại trà
   }
   if (cu) { // đơn vị đã từng làm: lấy lại logo và ảnh nền
     const { logo, anhNen, anhTiLe, anhY, toi, anChu, moiTo, cuong, dongTen, loai } = cu.ve;

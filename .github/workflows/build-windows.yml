@@ -25,7 +25,7 @@ jobs:
 
       # Mở đúng bản vừa đóng gói: chuyển dữ liệu bản cũ, tạo chương trình cho nhiều đơn vị, dán danh sách, in PDF, quay hết giải
       - name: Kiểm thử bản .exe
-        timeout-minutes: 10
+        timeout-minutes: 15
         shell: pwsh
         run: |
           $env:XSV_SMOKE = "$env:RUNNER_TEMP\kiem-thu"
@@ -71,6 +71,7 @@ jobs:
           Copy-Item "$k\2-san-ngay-hoi.png" release\Anh-5-ngay-hoi.png
           Copy-Item "$k\24-dang-choi.png" release\Anh-6-bingo.png
           Copy-Item "$k\28-dung-bingo.png" release\Anh-7-kiem-the.png
+          Copy-Item "$k\49-dai-tra.png" release\Anh-8-quay-dai-tra.png
           Copy-Item "$k\the-bingo.pdf" release\Mau-the-Bingo.pdf
       - id: ver
         shell: bash

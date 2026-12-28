@@ -65,7 +65,7 @@ const catChu = (chu, co, phong, rong, maxDong, do_) => { // ngắt dòng, thu c�
     if ((vua && dong.length <= maxDong) || c < co * .34) return { dong, co: c };
   }
 };
-const chuLuat = (b) => (b.luat === 'kin' ? 'Khoanh kín cả thẻ là Bingo, giơ tay và hô to.' : `Đủ ${b.luat === 2 ? 'hai hàng' : 'một hàng'} ngang, dọc hoặc chéo là Bingo, giơ tay và hô to.`);
+const chuLuat = (b, cao) => (b.luat === 'chang' ? (cao ? 'Một thẻ chơi ba chặng: đủ một hàng, đủ hai hàng, kín thẻ. Máy tự tìm thẻ trúng, giữ thẻ để nhận quà.' : 'Đủ một hàng, hai hàng, kín thẻ đều có quà. Giữ thẻ để nhận.') : b.luat === 'kin' ? 'Khoanh kín cả thẻ là Bingo, giơ tay và hô to.' : `Đủ ${b.luat === 2 ? 'hai hàng' : 'một hàng'} ngang, dọc hoặc chéo là Bingo, giơ tay và hô to.`);
 
 // tiêu đề: một dòng nếu đủ to, không thì nội dung một dòng, dòng phụ một dòng
 function haiDong(ve, co, phong, rong, vung, do_) {
@@ -99,7 +99,7 @@ export function dungThe(tt, tiLe, do_ = doChu) {
   const g = o(giua), coFree = Math.min(ch * .27, cw * .235) * (b.mau === 'itmuc' ? 1.3 : 1);
   s += `${k.giua(g.x, g.y, cw, ch, id)}<text x="${f(g.x + cw / 2)}" y="${f(mucDoc(g.y + ch / 2, coFree))}" text-anchor="middle" font-family="Lexend" font-weight="700" font-size="${f(coFree)}" fill="${k.mucGiua}">FREE</text>`;
   // chân thẻ: chỗ ghi tên, cách chơi
-  const yc = H - ft, coCh = cao ? 2.75 : 2.6, giuaChan = b.mau === 'anhdao', chan = `${chuLuat(b)}${ve.ghiChu.trim() ? ` ${ve.ghiChu.trim()}` : ''}`, l1 = catChu(chan, coCh, ['Lexend', 400], gw - (giuaChan ? 14 : 0), 1, do_), l = l1.co > coCh * .84 || !cao ? l1 : catChu(chan, coCh * .92, ['Lexend', 400], gw - (giuaChan ? 14 : 0), 2, do_);
+  const yc = H - ft, coCh = cao ? 2.75 : 2.6, giuaChan = b.mau === 'anhdao', chan = `${chuLuat(b, cao)}${ve.ghiChu.trim() ? ` ${ve.ghiChu.trim()}` : ''}`, l1 = catChu(chan, coCh, ['Lexend', 400], gw - (giuaChan ? 14 : 0), 1, do_), l = l1.co > coCh * .84 || !cao ? l1 : catChu(chan, coCh * .92, ['Lexend', 400], gw - (giuaChan ? 14 : 0), 2, do_);
   l.dong.forEach((d, i) => { s += `<text x="${giuaChan ? 50 : lx}" ${giuaChan ? 'text-anchor="middle" ' : ''}y="${f(yc + ft - (cao ? 2.5 : 1.9) - (l.dong.length - 1 - i) * l.co * 1.28)}" font-family="Lexend" font-size="${f(l.co)}" fill="${k.muc}">${thoat(d)}</text>`; });
   s += `<rect x=".35" y=".35" width="99.3" height="${f(H - .7)}" fill="none" stroke="${k.vien}" stroke-width=".7"/>`;
   const yTen = yc + (cao ? (l.dong.length > 1 ? 4.6 : 5.2) : 4.1), xs = k.so.x, ys = hd * k.so.y, nhieuVan = b.soVan > 1;
@@ -109,7 +109,7 @@ export function dungThe(tt, tiLe, do_ = doChu) {
     const sth = so === null ? 'MẪU' : hienSo(ve, so), r = so === null ? theSo(b, 0, van) : theSo(b, so, van), coS = Math.min(hd * .30, 26 / sth.length * 1.45) * k.so.co;
     let h = '';
     if (k.so.nen) { const rb = Math.min(hd * .33, 13.4); h += `<circle cx="${xs}" cy="${f(ys)}" r="${f(rb)}" fill="${k.so.nen}"/>`; }
-    h += `<text x="${xs}" y="${f(ys - coS * .52)}" text-anchor="middle" font-family="Lexend" font-weight="500" font-size="${f(Math.min(2.9, hd * .1))}" fill="${k.so.mau}">${nhieuVan && !cao ? `Ván ${van}` : 'Thẻ số'}</text>${nhieuVan && cao ? `<text x="${xs}" y="${f(ys + coS * .5 + 3.3)}" text-anchor="middle" font-family="Lexend" font-weight="500" font-size="2.7" fill="${k.so.mau}">Ván ${van}</text>` : ''}<text x="${xs}" y="${f(ys + coS * .5)}" text-anchor="middle" font-family="Lexend" font-weight="700" font-size="${f(Math.min(coS, k.so.nen ? 20 / sth.length * 1.6 : 99))}" fill="${k.so.mau}">${thoat(sth)}</text>`;
+    h += `<text x="${xs}" y="${f(ys - coS * .52)}" text-anchor="middle" font-family="Lexend" font-weight="500" font-size="${f(Math.min(2.9, hd * .1))}" fill="${k.so.mau}">${nhieuVan && !cao ? `Ván ${van}` : 'Thẻ số'}</text>${nhieuVan && cao ? `<text x="${xs}" y="${f(ys + coS * .5 + 3.3)}" text-anchor="middle" font-family="Lexend" font-weight="500" font-size="2.7" fill="${k.so.mau}">Ván ${van}</text>` : ''}<text x="${xs}" y="${f(ys + coS * .5)}" text-anchor="middle" font-family="Lexend" font-weight="700" font-size="${f(Math.min(coS, k.so.nen ? 20 / sth.length * (sth.length > 3 ? 1.42 : 1.6) : 99))}" fill="${k.so.mau}">${thoat(sth)}</text>`;
     const trongXong = new Set((xem?.xong || []).flat()), cs = Math.min(ch * .66, cw * .60);
     r.forEach((x, i) => {
       const p = o(i), mx = p.x + cw / 2, my = p.y + ch / 2, da = x === 0 || xem?.daRa.has(x);

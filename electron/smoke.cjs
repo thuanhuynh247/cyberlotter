@@ -1,7 +1,7 @@
 // Kiểm thử khói trên bản đã đóng gói: mở app, nhập liệu, in PDF, quay số, chụp màn hình.
 const fs = require('node:fs');
 const path = require('node:path');
-module.exports = async ({ chinh, taoPdf, thuMuc, dsChuongTrinh, kemAnh, docBoVe, timAnh, taiAnh }) => {
+module.exports = async ({ chinh, taoPdf, luuCacTap, thuMuc, dsChuongTrinh, kemAnh, docBoVe, timAnh, taiAnh }) => {
   fs.mkdirSync(thuMuc, { recursive: true });
   const js = (s) => chinh.webContents.executeJavaScript(s, true);
   const cho = async (dk, ten, ms = 20000) => { const t = Date.now(); while (!(await js(dk))) { if (Date.now() - t > ms) throw new Error(`Quá giờ: ${ten}`); await new Promise((r) => setTimeout(r, 120)); } };
@@ -152,5 +152,6 @@ module.exports = async ({ chinh, taoPdf, thuMuc, dsChuongTrinh, kemAnh, docBoVe,
   await js(`document.querySelectorAll('.the-ct')[1].querySelector('.mo').click()`); await cho(`document.body.dataset.choi==='quay'`, 'quay lại chương trình quay số'); dung(await js(`document.getElementById('t-in').textContent==='In vé'&&document.querySelector('#ve svg')!==null`), 'giao diện trả về quay số');
   await bam('#cachchoi [data-v=bingo]'); await cho(`document.body.dataset.choi==='bingo'`, 'đổi cách chơi'); await nghi(1200); { const t = luuRa(); dung(t.ketQua.length || (t.choi === 'bingo' && t.ve.tuSo === 1), `đổi quay số sang Bingo ngay trong trang In vé (${t.choi}, từ số ${t.ve.tuSo}, ${t.ketQua.length} kết quả)`); }
   { const t = Date.now(), lon = luuRa(); lon.choi = 'bingo'; lon.ve.soLuong = 1000; const p = await taoPdf({ loai: 'the', tt: lon, van: [1] }); dung(dem(p) === 250, `PDF 1000 thẻ có 250 tờ, dựng trong ${((Date.now() - t) / 1000).toFixed(1)} giây, ${(p.length / 1e6).toFixed(1)} MB`); }
+  await require('./smoke5000.cjs')({ chinh, taoPdf, luuCacTap, thuMuc }, { js, cho, nghi, chup, dem, dung, nhap, bam, luuRa });
   console.log('SMOKE_OK', process.platform, process.versions.electron);
 };

@@ -7,13 +7,14 @@ export const CO = {
   5: { chu: 'BINGO', moiCot: 15, tong: 75, giua: 12, ten: '5 × 5' },
   3: { chu: 'VUI', moiCot: 10, tong: 30, giua: 4, ten: '3 × 3' },
 };
-export const LUAT = { 1: 'Một hàng', 2: 'Hai hàng', kin: 'Kín thẻ' };
+export const LUAT = { 1: 'Một hàng', 2: 'Hai hàng', kin: 'Kín thẻ', chang: 'Ba chặng' }; // 'chang' chạy bằng bachang.js
+export const DONG = 500; // từ chừng này thẻ thì nên chơi ba chặng
 export const CACH_TRAO = { lon: 'Lớn trước', nho: 'Nhỏ trước', chon: 'Tự chọn', boc: 'Bốc thăm' };
 export const MAU_THE = ['mattroi', 'songcham', 'anhdao', 'vuixuan', 'itmuc'];
 export const MOI_TO_THE = [2, 4, 6];
 
 export const maBo = () => [...crypto.getRandomValues(new Uint32Array(2))].map((x) => x.toString(16).padStart(8, '0')).join('');
-export const bingoMoi = () => ({ hat: maBo(), co: 5, luat: 1, mau: 'mattroi', moiTo: 4, cachTrao: 'lon', tuGoi: false, hienReach: true, soVan: 1, van: 1, ra: [], cu: [], trao: [] });
+export const bingoMoi = () => ({ hat: maBo(), co: 5, luat: 1, mau: 'mattroi', moiTo: 4, cachTrao: 'lon', tuGoi: false, hienReach: true, soVan: 1, van: 1, ra: [], cu: [], trao: [], dang: 1, hoa: [] });
 
 const chuoi = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
 export function lamSachBingo(b) {
@@ -25,11 +26,13 @@ export function lamSachBingo(b) {
   const van = soNguyen(b.van, 1, 40, 1);
   return {
     hat: /^[a-f0-9]{16}$/.test(b.hat) ? b.hat : m.hat, co,
-    luat: b.luat === 2 || b.luat === 'kin' ? b.luat : 1, mau: MAU_THE.includes(b.mau) ? b.mau : m.mau,
+    luat: b.luat === 2 || b.luat === 'kin' || b.luat === 'chang' ? b.luat : 1, mau: MAU_THE.includes(b.mau) ? b.mau : m.mau,
     moiTo: MOI_TO_THE.includes(b.moiTo) ? b.moiTo : 4, cachTrao: CACH_TRAO[b.cachTrao] ? b.cachTrao : 'lon',
-    tuGoi: b.tuGoi === true, hienReach: b.hienReach !== false, soVan: Math.max(van, soNguyen(b.soVan, 1, 40, 1)), van, ra, cu,
+    tuGoi: b.tuGoi === true, hienReach: b.hienReach !== false, soVan: Math.max(van, soNguyen(b.soVan, 1, 40, 1)), van, ra, cu, dang: soNguyen(b.dang, 1, 4, 1),
+    hoa: (Array.isArray(b.hoa) ? b.hoa : []).filter((x) => [1, 2, 3].includes(x?.chang) && Array.isArray(x.so)).slice(0, 200).map((x) => ({ van: soNguyen(x.van, 1, 40, 1), chang: x.chang, luot: soNguyen(x.luot, 0, 75, 0), so: x.so.filter(Number.isInteger).slice(0, 10000), suat: soNguyen(x.suat, 0, 10000, 0) })),
     trao: (Array.isArray(b.trao) ? b.trao : []).filter((x) => Number.isInteger(x?.so)).slice(0, 10000).map((x) => ({
       so: x.so, giaiId: chuoi(x.giaiId, 40).replace(/[^\w-]/g, ''), ten: chuoi(x.ten, 170), luot: soNguyen(x.luot, 0, 75, 0), van: soNguyen(x.van, 1, 40, 1), luc: chuoi(x.luc, 40),
+      ...([0, 1, 2, 3].includes(x.chang) ? { chang: x.chang } : {}), ...(x.dot ? { dot: soNguyen(x.dot, 1, 999, 1) } : {}), ...(typeof x.vang === 'boolean' ? { vang: x.vang } : {}),
     })),
   };
 }
@@ -44,6 +47,7 @@ function bam(s) { // băm chuỗi ra bốn số 32 bit (cyrb128)
   a = Math.imul(c ^ (a >>> 18), 597399067); b = Math.imul(d ^ (b >>> 22), 2869860233); c = Math.imul(a ^ (c >>> 17), 951274213); d = Math.imul(b ^ (d >>> 19), 2716044179);
   a ^= b ^ c ^ d; return [a >>> 0, (b ^ a) >>> 0, (c ^ a) >>> 0, (d ^ a) >>> 0];
 }
+export const maySoCua = (s) => sfc32(bam(s)); // bộ sinh số lặp lại được, chỉ dùng để sinh thẻ và chơi thử, không dùng để gọi số
 function sfc32([a, b, c, d]) {
   const x = () => { a |= 0; b |= 0; c |= 0; d |= 0; const t = (((a + b) | 0) + d) | 0; d = (d + 1) | 0; a = b ^ (b >>> 9); b = (c + (c << 3)) | 0; c = (c << 21) | (c >>> 11); c = (c + t) | 0; return t >>> 0; };
   for (let i = 0; i < 15; i++) x();
@@ -104,7 +108,7 @@ export function boThe(tt) {
   return nho.the;
 }
 export const daRaSet = (bg) => new Set(bg.ra.map((x) => x.so));
-export const daNhan = (bg, so) => bg.trao.find((x) => x.so === so && x.van === bg.van) || null; // mỗi ván một thẻ nhận một phần
+export const daNhan = (bg, so) => bg.trao.find((x) => x.so === so && x.van === bg.van && !x.vang) || null; // mỗi ván một thẻ nhận một phần
 /** Các thẻ đang Reach và các thẻ đã Bingo mà chưa nhận quà. */
 export function soat(tt, daRa = daRaSet(tt.bingo)) {
   const reach = [], bingo = [], nhan = new Set(tt.bingo.trao.filter((x) => x.van === tt.bingo.van).map((x) => x.so));
@@ -128,7 +132,7 @@ export function goiSo(tt, lay) {
   for (let i = 1; i <= CO[tt.bingo.co].tong; i++) if (!co.has(i)) con.push(i);
   return con.length ? con[ngauNhien(con.length, lay)] : 0;
 }
-const daTraoGiai = (tt, id) => tt.bingo.trao.filter((x) => x.giaiId === id).length;
+const daTraoGiai = (tt, id) => tt.bingo.trao.filter((x) => x.giaiId === id && !x.vang).length;
 export const giaiCon = (tt) => tt.giai.map((g) => ({ g, con: g.soLuong - daTraoGiai(tt, g.id) })).filter((x) => x.con > 0);
 export const quaCon = (tt) => giaiCon(tt).reduce((t, x) => t + x.con, 0);
 /** Phần quà dành cho người Bingo kế tiếp. Danh sách giải xếp nhỏ trước, lớn sau. 'chon' và 'boc' thì chưa định trước. */
